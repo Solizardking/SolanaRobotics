@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLAWD ASV-1 · Complete Robot Demo — Brain Online</title>
+<meta name="description" content="The complete CLAWD ASV-1 demo: design gallery, the live Meta Mesh brain console, and the interactive robot demo. Real robots. Real utility. On Solana.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b15;color:#f8faff;font-family:system-ui,sans-serif}
+main{max-width:1200px;padding:32px 20px 48px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+.brand{font-weight:800;letter-spacing:.02em}
+a.btn{display:inline-flex;background:#14f195;color:#06130c;border-radius:9px;padding:12px 18px;font-weight:800;text-decoration:none}
+a.btn.ghost{background:transparent;color:#14f195;border:1px solid #14f195}
+a.btn.purple{background:#9945ff;color:#fff}
+h1{font-size:clamp(32px,5vw,66px);letter-spacing:-.055em;margin:28px 0 8px}
+h1 span{color:#14f195}
+p{color:#a8b5cd;max-width:720px;line-height:1.55}
+section{margin:40px 0}
+h2{font-size:24px;margin-bottom:6px}
+figure{background:#151a28;border:1px solid #384058;border-radius:17px;overflow:hidden;margin:18px 0;padding:12px}
+figure img{display:block;width:100%;height:auto;border-radius:9px}
+figcaption{padding:12px 6px;color:#9fabc0;font-size:13px}
+.disclaimer{border-left:3px solid #9945ff;padding:13px 18px;background:#171629;margin:30px 0;color:#c6cde0}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:26px 0}
+.stat{background:#101623;border:1px solid #2b3550;border-radius:13px;padding:14px 16px}
+.stat .k{font-size:11px;letter-spacing:.14em;color:#8fa0c2;text-transform:uppercase}
+.stat .v{font-size:22px;font-weight:800;margin-top:5px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b6a8c;margin-right:7px;vertical-align:1px}
+.dot.on{background:#14f195;box-shadow:0 0 9px #14f195}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+.card{background:#101623;border:1px solid #2b3550;border-radius:15px;padding:20px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{font-size:14px;margin:0 0 14px}
+footer{color:#67779c;font-size:13px;margin-top:44px}
+</style>
+<main>
+  <div class="top">
+    <span class="brand">◩ CLAWD / ASV-1 — COMPLETE DEMO</span>
+    <span>
+      <a class="btn ghost" href="/console/">Brain console</a>
+      <a class="btn" href="https://clawd-asv1-robot-demo-production.up.railway.app" target="_blank" rel="noopener noreferrer">Interactive robot demo ↗</a>
+    </span>
+  </div>
+
+  <h1>REAL ROBOTS.<br><span>REAL UTILITY.</span><br>ON SOLANA.</h1>
+  <p>The complete CLAWD ASV-1 demo in one place: the design gallery, the interactive robot,
+     and the robot's brain — <strong style="color:#e8edf9">Meta Mesh for the Brain</strong> — running live.
+     The brain reads live Solana chain telemetry and market evidence, reasons over decoded intent,
+     and drafts approval-gated proposals. It holds no keys and never signs or submits a transaction.</p>
+
+  <div class="strip">
+    <div class="stat"><div class="k">Brain</div><div class="v"><span class="dot" id="brainDot"></span><span id="brainState">checking…</span></div></div>
+    <div class="stat"><div class="k">Solana slot</div><div class="v" id="slot">—</div></div>
+    <div class="stat"><div class="k">Network TPS</div><div class="v" id="tps">—</div></div>
+    <div class="stat"><div class="k">$CLAWD price</div><div class="v" id="price">—</div></div>
+  </div>
+
+  <section>
+    <h2>Meet the brain</h2>
+    <p>Meta Mesh turns decoded Brain2Qwerty intent, typed prompts, and live on-chain evidence into
+       one operator console: chain monitor, token evidence matrix, mission loop, and an approval queue
+       where every action stays a proposal until a human approves it — externally, with their own wallet.</p>
+    <div class="cards">
+      <div class="card"><h3>🧠 Brain console</h3><p>The full Meta Mesh console: mesh analysis, mission loop, ledger approvals, perps planning, and the $CLAWD terminal.</p><a class="btn purple" href="/console/">Open the console →</a></div>
+      <div class="card"><h3>🕸️ Brain 3D</h3><p>A 3D neural mesh that chats through the live brain backend and speaks its answers aloud.</p><a class="btn ghost" href="/console/brain3d.html">Enter Brain 3D →</a></div>
+      <div class="card"><h3>🤖 Robot body</h3><p>The interactive CLAWD ASV-1 robot demo — the body this brain is built to advise.</p><a class="btn ghost" href="https://clawd-asv1-robot-demo-production.up.railway.app" target="_blank" rel="noopener noreferrer">Launch robot demo ↗</a></div>
+      <div class="card"><h3>💜 Open Robotics Fund</h3><p>The ASV-1 funding portal: milestones, onboarding, and the proposed fee-to-hardware model. Payment collection stays disabled until a treasury and funding policy are configured.</p><a class="btn ghost" href="https://clawd-asv1-funding-production.up.railway.app" target="_blank" rel="noopener noreferrer">Open the fund ↗</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>01 / Funding vision</h2>
+    <figure><img src="funding-vision.jpeg" alt="CLAWD ASV-1 funding vision poster featuring humanoid robot concept, modular hardware, proposed funding and roadmap"><figcaption>Illustrative funding art; targets and performance claims require independent verification.</figcaption></figure>
+  </section>
+
+  <section>
+    <h2>02 / Product engineering board</h2>
+    <figure><img src="engineering-board.jpeg" alt="CLAWD ASV-1 product board with robot views, components and engineering highlights"><figcaption>Conceptual industrial design render, not a verified assembly drawing or tested production hardware.</figcaption></figure>
+  </section>
+
+  <div class="disclaimer">All robotics controls on the live sites are simulations. No real robot or donation/payment flow is connected. The brain is non-executing: it monitors and proposes; it does not hold private keys, sign, or submit transactions.</div>
+
+  <footer>CLAWD ASV-1 · Solana Robotics Kit · Powered by $CLAWD · Brain: Meta Mesh for the Brain (Brain2Qwerty × Solana)</footer>
+</main>
+<script>
+(function(){
+  function set(id, txt){ var el = document.getElementById(id); if (el) el.textContent = txt; }
+  fetch('/api/health').then(function(r){ return r.json(); }).then(function(){
+    document.getElementById('brainDot').classList.add('on'); set('brainState', 'ONLINE');
+  }).catch(function(){ set('brainState', 'OFFLINE'); });
+  fetch('/api/mesh/status').then(function(r){ return r.json(); }).then(function(d){
+    var c = (d && d.chain) || {};
+    if (c.slot) set('slot', Number(c.slot).toLocaleString());
+    if (c.tps) set('tps', Math.round(c.tps).toLocaleString());
+  }).catch(function(){});
+  fetch('/api/clawd/stats').then(function(r){ return r.json(); }).then(function(d){
+    var p = d && (d.price_usd || (d.price && d.price.value));
+    if (p) set('price', '$' + Number(p).toFixed(6));
+  }).catch(function(){});
+})();
+</script>
+</html>
