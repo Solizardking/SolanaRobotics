@@ -1,0 +1,66 @@
+/* Solana Robotics brand system. Shared by every surface: website, SDK docs,
+   fleet and telemetry dashboards, agents, hardware tools, CLAWD ASV-1 kit.
+   Tagline: Open robotics · Autonomous intelligence · Verifiable infrastructure */
+:root {
+  --sr-purple: #9945FF;
+  --sr-green: #14F195;
+  --sr-black: #090909;
+  --sr-graphite: #12151B;
+  --sr-silver: #DBDBDB;
+  --sr-white: #F5F7FA;
+  --sr-line: #262b36;
+  --sr-dim: #9aa3b2;
+  --sr-gradient: linear-gradient(90deg, var(--sr-purple), var(--sr-green));
+  --sr-font: Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --sr-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* dashboard (index.html) tokens */
+  color-scheme: dark;
+  --ink: var(--sr-white);
+  --dim: var(--sr-dim);
+  --line: var(--sr-line);
+  --face: var(--sr-black);
+  --paper: var(--sr-black);
+  --mint: var(--sr-green);
+  --coral: var(--sr-purple);
+  /* flasher tokens */
+  --bg: var(--sr-black);
+  --card: var(--sr-graphite);
+  --text: var(--sr-white);
+  --muted: var(--sr-dim);
+  --accent: var(--sr-purple);
+  --accent-text: var(--sr-white);
+  --ok: var(--sr-green);
+}
+body { background: var(--sr-black); color: var(--sr-white); font-family: var(--sr-font); }
+h1, h2, h3 { font-family: var(--sr-font); font-weight: 600; letter-spacing: -0.02em; }
+a { color: var(--sr-green); }
+a:hover { color: var(--sr-purple); }
+::selection { background: var(--sr-purple); color: var(--sr-white); }
+.kicker { color: var(--sr-green); font-family: var(--sr-mono); }
+article.card, .card { background: var(--sr-graphite) !important; border-color: var(--sr-line) !important; }
+.lcd {
+  background: radial-gradient(circle at 50% 42%, #1b2030 0%, var(--sr-graphite) 62%, var(--sr-black) 100%) !important;
+  border-color: #1a1e27 !important;
+  box-shadow: 0 0 0 1px var(--sr-purple), 0 0 28px rgba(153,69,255,.35), inset 0 0 40px #000 !important;
+}
+button[aria-pressed="true"] { border-color: var(--sr-green) !important; color: var(--sr-green) !important; }
+button, .btn { border-color: var(--sr-line); }
+button:hover { border-color: var(--sr-purple); }
+
+/* brand bar */
+.sr-bar {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 12px 20px; background: var(--sr-black);
+  border-bottom: 1px solid transparent;
+  border-image: var(--sr-gradient) 1;
+  font-family: var(--sr-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+}
+.sr-bar strong { color: var(--sr-white); letter-spacing: .22em; }
+.sr-bar strong::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px;
+  background: var(--sr-gradient); transform: skewX(-18deg);
+}
+.sr-bar span { color: var(--sr-dim); }
+.sr-bar a { margin-left: auto; color: var(--sr-silver); text-decoration: none; letter-spacing: .1em; }
+.sr-bar a + a { margin-left: 0; }
