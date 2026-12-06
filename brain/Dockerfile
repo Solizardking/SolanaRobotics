@@ -8,5 +8,6 @@ RUN pip install --no-cache-dir -r requirements-api.txt
 COPY brain/solana_robot_harness ./solana_robot_harness
 COPY brain/docs ./docs
 COPY brain/demo_site ./demo_site
+COPY brain/hardware_site ./hardware_site
 ENV PYTHONUNBUFFERED=1
 CMD ["sh", "-c", "uvicorn solana_robot_harness.api:app --host 0.0.0.0 --port ${PORT:-8000}"]

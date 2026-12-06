@@ -1773,9 +1773,27 @@ def root_health(request: Request) -> dict[str, Any]:
 # site mount would swallow it.
 _docs_dir = BRAIN_DIR / "docs"
 _demo_dir = BRAIN_DIR / "demo_site"
+_hardware_dir = BRAIN_DIR / "hardware_site"
 if _docs_dir.is_dir():
     app.mount("/console", StaticFiles(directory=str(_docs_dir), html=True),
               name="console")
 if _demo_dir.is_dir():
     app.mount("/", StaticFiles(directory=str(_demo_dir), html=True),
               name="demo_site")
+
+
+# hardware.solanarobotics.org serves the Solana Hardware Kit front end
+# (dashboard, web flasher, Solana OS firmware) from brain/hardware_site at the
+# domain root. Any other host keeps the demo site. /api stays shared.
+if _hardware_dir.is_dir():
+    _hardware_app = StaticFiles(directory=str(_hardware_dir), html=True)
+    _asgi_app = app
+
+    async def _host_router(scope, receive, send):
+        if scope["type"] == "http" and not scope["path"].startswith("/api"):
+            host = dict(scope["headers"]).get(b"host", b"").decode().lower()
+            if host.startswith("hardware."):
+                return await _hardware_app(scope, receive, send)
+        return await _asgi_app(scope, receive, send)
+
+    app = _host_router  # type: ignore[assignment]
