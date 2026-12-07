@@ -27,7 +27,7 @@ from typing import Any
 
 from fastapi import Body, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -580,6 +580,7 @@ ASSET_CHECKS: dict[str, str] = {
     "harness_docs": "docs/solana_robot_harness.md",
     "console_index": "docs/index.html",
     "demo_site_index": "demo_site/index.html",
+    "fund_page": "demo_site/fund.html",
     "brain2qwerty_v1": "brain2qwerty_v1",
     "brain2qwerty_v2": "brain2qwerty_v2",
     "solana_studies": "studies/solana.py",
@@ -1766,6 +1767,26 @@ def ledger_handoffs() -> dict[str, Any]:
 def root_health(request: Request) -> dict[str, Any]:
     # Tiny JSON probe that stays available even though "/" serves the demo.
     return {"ok": True, "service": API_NAME, "time": utcnow()}
+
+
+@app.get("/brain")
+def brain_3d_page() -> FileResponse:
+    # The Brain 3D page lives in the console docs folder (it is also served
+    # at /console/brain3d.html); this top-level route gives the homepage
+    # card a stable URL. brain3d.html references its script as
+    # /console/src/brain3d.js, which resolves identically from here, and
+    # the page talks to the same-origin /api by default.
+    return FileResponse(BRAIN_DIR / "docs" / "brain3d.html",
+                        media_type="text/html")
+
+
+@app.get("/fund")
+def fund_page() -> FileResponse:
+    # The Open Robotics Fund portal is a demo-site page; serve it at the
+    # top-level /fund route the homepage card names. Payment collection
+    # stays disabled on the page until a treasury + funding policy exist.
+    return FileResponse(BRAIN_DIR / "demo_site" / "fund.html",
+                        media_type="text/html")
 
 
 # Static mounts come last so /api always wins. /console (the docs folder,
