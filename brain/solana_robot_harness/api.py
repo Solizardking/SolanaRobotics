@@ -1771,11 +1771,42 @@ def root_health(request: Request) -> dict[str, Any]:
 # Static mounts come last so /api always wins. /console (the docs folder,
 # hosting the Meta Mesh console) must be mounted before "/" or the demo
 # site mount would swallow it.
+from .pay import router as _pay_router  # noqa: E402
+
+app.include_router(_pay_router)
+from .mcp import router as _mcp_router  # noqa: E402
+
+app.include_router(_mcp_router)
 _docs_dir = BRAIN_DIR / "docs"
 _demo_dir = BRAIN_DIR / "demo_site"
+_hardware_dir = BRAIN_DIR / "hardware_site"
 if _docs_dir.is_dir():
     app.mount("/console", StaticFiles(directory=str(_docs_dir), html=True),
               name="console")
 if _demo_dir.is_dir():
     app.mount("/", StaticFiles(directory=str(_demo_dir), html=True),
               name="demo_site")
+
+
+# Host-based sites at the domain root, from brain/<dir>:
+#   hardware.solanarobotics.org -> hardware_site (Solana Hardware Kit)
+#   pay.solanarobotics.org      -> pay_site (robots get paid: x402, MPP, AP2)
+# Any other host keeps the demo site. /api stays shared.
+_HOST_SITES = {}
+for _prefix, _dirname in (("hardware.", "hardware_site"), ("pay.", "pay_site")):
+    _d = BRAIN_DIR / _dirname
+    if _d.is_dir():
+        _HOST_SITES[_prefix] = StaticFiles(directory=str(_d), html=True)
+
+if _HOST_SITES:
+    _asgi_app = app
+
+    async def _host_router(scope, receive, send):
+        if scope["type"] == "http" and not scope["path"].startswith(("/api", "/mcp", "/.well-known/mcp")):
+            host = dict(scope["headers"]).get(b"host", b"").decode().lower()
+            for prefix, site in _HOST_SITES.items():
+                if host.startswith(prefix):
+                    return await site(scope, receive, send)
+        return await _asgi_app(scope, receive, send)
+
+    app = _host_router  # type: ignore[assignment]

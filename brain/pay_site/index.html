@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Robotics Pay — robots get paid for their work</title>
+<meta name="description" content="Robots earn USDC for jobs over x402, settled by x402.wtf, bounded by AP2 mandates, with MPP challenges.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css">
+<style>
+  main { max-width: 1040px; margin: 0 auto; padding: 36px 20px 90px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; margin: 0 0 14px; max-width: 18ch; }
+  h1 em { font-style: normal; background: var(--sr-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 1.35rem; margin: 0 0 6px; }
+  section { margin-top: 56px; }
+  p { color: var(--sr-dim); max-width: 64ch; }
+  .banner { display: inline-flex; gap: 10px; align-items: center; margin: 4px 0 18px; padding: 6px 12px;
+    border: 1px solid var(--sr-line); border-radius: 999px; font: 12px var(--sr-mono); letter-spacing: .08em; color: var(--sr-silver); }
+  .banner i { width: 8px; height: 8px; border-radius: 50%; background: var(--sr-green); box-shadow: 0 0 10px var(--sr-green); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+  .job { background: var(--sr-graphite); border: 1px solid var(--sr-line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .job h3 { margin: 0; font-size: 1.05rem; }
+  .job .robot { font: 11px var(--sr-mono); letter-spacing: .14em; color: var(--sr-green); text-transform: uppercase; }
+  .job p { margin: 0; font-size: .92rem; flex: 1; }
+  .price { font: 500 1.4rem var(--sr-display); }
+  .price small { font: 12px var(--sr-mono); color: var(--sr-dim); margin-left: 6px; }
+  .row { display: flex; gap: 8px; }
+  select, button { font: 13px var(--sr-mono); color: var(--sr-white); background: var(--sr-black); border: 1px solid var(--sr-line);
+    border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  button.go { flex: 1; background: var(--sr-purple); border-color: var(--sr-purple); font-weight: 500; }
+  button.go:hover { filter: brightness(1.12); border-color: var(--sr-green); }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--sr-green); outline-offset: 2px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font: 13px var(--sr-mono); }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--sr-line); }
+  th { color: var(--sr-dim); font-weight: 400; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+  .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--sr-line); }
+  .tag.settled { color: var(--sr-green); border-color: var(--sr-green); }
+  .tag.simulated { color: var(--sr-purple); border-color: var(--sr-purple); }
+  .tag.rejected { color: #ff6b6b; border-color: #ff6b6b; }
+  .earn { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; }
+  .stat { background: var(--sr-graphite); border: 1px solid var(--sr-line); border-radius: 14px; padding: 14px 16px; }
+  .stat b { display: block; font: 500 1.8rem var(--sr-display); }
+  .stat span { font: 11px var(--sr-mono); letter-spacing: .14em; color: var(--sr-dim); text-transform: uppercase; }
+  .rails { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+  .rail { background: var(--sr-graphite); border: 1px solid var(--sr-line); border-radius: 14px; padding: 16px; }
+  .rail h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .rail .st { font: 11px var(--sr-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .on { color: var(--sr-green); } .off { color: var(--sr-dim); }
+  .rail p { font-size: .9rem; margin: 8px 0 0; }
+  pre { background: #07080b; border: 1px solid var(--sr-line); border-radius: 12px; padding: 14px; overflow: auto;
+    font: 12.5px/1.55 var(--sr-mono); color: var(--sr-silver); }
+  pre .c { color: var(--sr-dim); } pre .g { color: var(--sr-green); } pre .p { color: #c9a2ff; }
+  #out { min-height: 1.4em; font: 13px var(--sr-mono); color: var(--sr-green); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="sr-bar"><strong>Solana Robotics</strong><span>Open robotics · Autonomous intelligence · Verifiable infrastructure</span><a href="/">Pay</a><a href="/api/pay/status">Status</a></div>
+<main>
+  <div class="banner"><i></i>SIMULATION ONLY · PHYSICAL MOTION DISABLED</div>
+  <h1>Robots get <em>paid</em> for their work.</h1>
+  <p>A robot publishes jobs with prices. A buyer agent pays in USDC over x402, an AP2 mandate caps what it may spend, x402.wtf verifies and settles, and the earnings land on one ledger. MPP challenges are issued alongside.</p>
+
+  <section id="jobs">
+    <h2>Robot jobs</h2>
+    <p>Every job is a paid endpoint. Run it in simulation here, or call it with an x402 client.</p>
+    <div class="grid" id="jobGrid"></div>
+    <div id="out" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="earnings">
+    <h2>Earnings ledger</h2>
+    <div class="earn" id="earn"></div>
+    <table><thead><tr><th>Job</th><th>Robot</th><th>Rail</th><th>USDC</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+
+  <section id="rails">
+    <h2>Rails</h2>
+    <div class="rails" id="railGrid"></div>
+  </section>
+
+  <section id="api">
+    <h2>Pay a robot from code</h2>
+<pre><span class="c"># 1. ask: the robot answers 402 with its price (x402 v1 body, v2 PAYMENT-REQUIRED header)</span>
+curl -i -X POST <span class="g">/api/pay/jobs/inspect/run</span>
+
+<span class="c"># 2. optional: AP2 mandate bounds the agent (cap in USDC base units, expiry, allowed jobs)</span>
+curl -X POST <span class="g">/api/pay/ap2/mandates</span> -H 'content-type: application/json' \
+  -d '{"agent":"fleet-buyer","max_amount":100000,"ttl_seconds":3600,"jobs":["inspect"]}'
+
+<span class="c"># 3. pay: retry with the signed payment. x402.wtf verifies, then settles.</span>
+curl -X POST <span class="g">/api/pay/jobs/inspect/run</span> \
+  -H 'X-PAYMENT: <span class="p">&lt;base64 payment payload&gt;</span>' \
+  -H 'X-AP2-Mandate: <span class="p">ap2_…</span></pre>
+    <p>Facilitator: <a href="https://x402.wtf/.well-known/x402-facilitator">x402.wtf</a>. MPP: <a href="https://mpp.dev">mpp.dev</a>.</p>
+  </section>
+</main>
+<script>
+const usd = n => (n / 1e6).toFixed(n < 1e5 ? 4 : 2);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function loadJobs() {
+  const { jobs } = await (await fetch('/api/pay/jobs')).json();
+  $('#jobGrid').innerHTML = jobs.map(j => `
+    <article class="job">
+      <span class="robot">${esc(j.robot)}</span>
+      <h3>${esc(j.title)}</h3>
+      <p>${esc(j.desc)}</p>
+      <div class="price">$${usd(j.price)}<small>${esc(j.unit)}</small></div>
+      <div class="row">
+        <select aria-label="Rail for ${esc(j.title)}" data-rail="${j.id}"><option>x402</option><option>ap2</option><option>mpp</option></select>
+        <button class="go" data-job="${j.id}">Run simulated</button>
+      </div>
+    </article>`).join('');
+}
+
+async function loadLedger() {
+  const { entries, earnings } = await (await fetch('/api/pay/ledger')).json();
+  const sum = k => earnings.robots.reduce((a, r) => a + r[k], 0);
+  $('#earn').innerHTML =
+    `<div class="stat"><span>Settled USDC</span><b>$${usd(sum('settled'))}</b></div>
+     <div class="stat"><span>Simulated USDC</span><b>$${usd(sum('simulated'))}</b></div>
+     <div class="stat"><span>Jobs paid</span><b>${earnings.robots.reduce((a, r) => a + r.jobs, 0)}</b></div>`;
+  $('#rows').innerHTML = entries.length ? entries.slice(0, 10).map(e => `
+    <tr><td>${esc(e.job)}</td><td>${esc(e.robot)}</td><td>${esc(e.rail)}</td><td>${usd(e.amount)}</td>
+    <td><span class="tag ${esc(e.status)}">${esc(e.status)}</span></td></tr>`).join('')
+    : '<tr><td colspan="5" style="color:var(--sr-dim)">No jobs paid yet. Run one above.</td></tr>';
+}
+
+async function loadRails() {
+  const { rails } = await (await fetch('/api/pay/status')).json();
+  const card = (n, on, label, text) => `<div class="rail"><h3>${n}</h3><span class="st ${on ? 'on' : 'off'}">${label}</span><p>${text}</p></div>`;
+  $('#railGrid').innerHTML =
+    card('x402', rails.x402.configured, rails.x402.configured ? 'live · solana usdc' : 'needs recipient wallet', 'HTTP 402 challenge, payment in X-PAYMENT, one payment per job.') +
+    card('x402.wtf', true, 'facilitator', 'Verifies and settles across Solana, Base and more. Non-custodial: payers sign.') +
+    card('AP2', true, 'mandates', 'A signed-off spending permission: cap, expiry and allowed jobs per buyer agent.') +
+    card('MPP', rails.mpp.configured, rails.mpp.configured ? 'challenge only' : 'needs tempo recipient', 'Machine Payments Protocol challenge issued. Settlement is not wired in yet.');
+}
+
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-job]');
+  if (!b) return;
+  const rail = document.querySelector(`select[data-rail="${b.dataset.job}"]`).value;
+  b.disabled = true;
+  const r = await fetch('/api/pay/demo/run', { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ job: b.dataset.job, rail }) });
+  const d = await r.json();
+  $('#out').textContent = r.ok ? `${d.result.summary} Receipt ${d.receipt.id} · simulated ${rail}.` : `Error: ${d.error}`;
+  b.disabled = false;
+  loadLedger();
+});
+loadJobs(); loadLedger(); loadRails();
+</script>
+</body>
+</html>
