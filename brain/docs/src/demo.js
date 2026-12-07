@@ -17,7 +17,7 @@
 import { ABLATION } from './sentences.js';
 
 const CLAWD_TOKEN_ADDRESS = '8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump';
-const PUBLIC_META_MESH_API = 'https://brain.x402.wtf';
+const PUBLIC_META_MESH_API = 'https://brain.solanarobotics.org';
 
 // --- Scroll reveal ---------------------------------------------------------
 const reveals = document.querySelectorAll('[data-reveal]');
@@ -1240,6 +1240,12 @@ function defaultApiBase() {
     return window.location.origin;
   }
   if (window.location.hostname.endsWith('.x402.wtf')) {
+    return window.location.origin;
+  }
+  if (window.location.hostname.endsWith('.up.railway.app')) {
+    return window.location.origin;
+  }
+  if (window.location.hostname.endsWith('.solanarobotics.org')) {
     return window.location.origin;
   }
   return PUBLIC_META_MESH_API;

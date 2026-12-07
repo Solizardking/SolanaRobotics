@@ -8,7 +8,7 @@
  */
 
 const CLAWD_TOKEN_ADDRESS = '8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump';
-const PUBLIC_META_MESH_API = 'https://brain.x402.wtf';
+const PUBLIC_META_MESH_API = 'https://brain.solanarobotics.org';
 
 /* ------------------------------------------------------------------ */
 /* Strategy definitions                                                */
@@ -212,7 +212,7 @@ function defaultApiBase() {
   const configured = window.META_MESH_API_URL || window.localStorage.getItem('metaMeshApiBase');
   if (configured) return normalizeApiBase(configured);
   if (['localhost', '127.0.0.1'].includes(window.location.hostname)) return window.location.origin;
-  if (window.location.hostname.endsWith('.onrender.com') || window.location.hostname.endsWith('.x402.wtf')) {
+  if (window.location.hostname.endsWith('.onrender.com') || window.location.hostname.endsWith('.x402.wtf') || window.location.hostname.endsWith('.up.railway.app') || window.location.hostname.endsWith('.solanarobotics.org')) {
     return window.location.origin;
   }
   return PUBLIC_META_MESH_API;
