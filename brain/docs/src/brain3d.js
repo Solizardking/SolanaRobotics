@@ -491,8 +491,7 @@ function ChatHUD() {
         role: "error",
         content:
           `Could not reach the brain: ${error.message}. ` +
-          "Start the backend (uvicorn solana_robot_harness.api:app) and set " +
-          "OPENROUTER_API_KEY in .env.",
+          "The chat backend is unavailable right now - please try again shortly.",
       });
     } finally {
       voiceState.thinking = false;
@@ -540,13 +539,10 @@ function ChatHUD() {
     }
   };
 
-  const openrouterReady = Boolean(health?.credentials?.openrouter);
   const statusLabel = health
-    ? openrouterReady
-      ? "openrouter live"
-      : health.ok
-        ? "backend up - set OPENROUTER_API_KEY"
-        : "backend offline"
+    ? health.ok
+      ? "backend up"
+      : "backend offline"
     : "checking backend...";
 
   const lastAssistant = [...messages]
