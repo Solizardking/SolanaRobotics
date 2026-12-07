@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Robotics Fund · CLAWD ASV-1 — Milestones, Onboarding, Fee-to-Hardware</title>
+<meta name="description" content="The ASV-1 funding portal: the $10,000 phased build plan, stage-by-stage milestones, onboarding for builders, operators and supporters, and the proposed fee-to-hardware model. Payment collection is disabled until a treasury and funding policy are configured.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b15;color:#f8faff;font-family:system-ui,sans-serif}
+main{max-width:1200px;padding:32px 20px 48px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+.brand{font-weight:800;letter-spacing:.02em}
+a.btn{display:inline-flex;background:#14f195;color:#06130c;border-radius:9px;padding:12px 18px;font-weight:800;text-decoration:none}
+a.btn.ghost{background:transparent;color:#14f195;border:1px solid #14f195}
+a.btn.purple{background:#9945ff;color:#fff}
+h1{font-size:clamp(32px,5vw,66px);letter-spacing:-.055em;margin:28px 0 8px}
+h1 span{color:#14f195}
+p{color:#a8b5cd;max-width:720px;line-height:1.55}
+section{margin:40px 0}
+h2{font-size:24px;margin-bottom:6px}
+.disclaimer{border-left:3px solid #9945ff;padding:13px 18px;background:#171629;margin:30px 0;color:#c6cde0}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:26px 0}
+.stat{background:#101623;border:1px solid #2b3550;border-radius:13px;padding:14px 16px}
+.stat .k{font-size:11px;letter-spacing:.14em;color:#8fa0c2;text-transform:uppercase}
+.stat .v{font-size:22px;font-weight:800;margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+.card{background:#101623;border:1px solid #2b3550;border-radius:15px;padding:20px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{font-size:14px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th{font-size:11px;letter-spacing:.14em;color:#8fa0c2;text-transform:uppercase;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid #2b3550;vertical-align:top}
+td{color:#c6cde0}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{color:#f8faff;font-weight:800;border-top:2px solid #384058}
+footer{color:#67779c;font-size:13px;margin-top:44px}
+</style>
+<main>
+  <div class="top">
+    <span class="brand">◩ CLAWD / ASV-1 — OPEN ROBOTICS FUND</span>
+    <span>
+      <a class="btn ghost" href="/">Brain home</a>
+      <a class="btn" href="/console/">Brain console</a>
+    </span>
+  </div>
+
+  <h1>OPEN ROBOTICS<br><span>FUND.</span></h1>
+  <p>The funding portal for the CLAWD ASV-1 build: one humanoid robot, built in the open under a
+     <strong style="color:#e8edf9">$10,000 cash cap</strong>. Full retail DIY humanoid targets often run ~$15k+ —
+     $10k is a <em>phased</em> build, not a guaranteed complete factory biped. This page publishes the plan:
+     the budget, the stage-by-stage milestones it buys, how to get involved, and the proposed
+     fee-to-hardware model that keeps the build funded by the robot's own work.</p>
+
+  <div class="strip">
+    <div class="stat"><div class="k">Build cap</div><div class="v">$10,000</div></div>
+    <div class="stat"><div class="k">Assembly stages</div><div class="v">0–11</div></div>
+    <div class="stat"><div class="k">North-star horizon</div><div class="v">90 days</div></div>
+    <div class="stat"><div class="k">Collection</div><div class="v">DISABLED</div></div>
+  </div>
+
+  <section>
+    <h2>01 / Milestones — where the $10,000 goes</h2>
+    <p>Recommended budget split for a usable Asimov / ASV1 stack: mechanical, compute, model inference,
+       and on-chain identity ($CLAWD).</p>
+    <table>
+      <tr><th>Bucket</th><th class="n">USD</th><th class="n">%</th><th>What it buys</th></tr>
+      <tr><td>Mechanical core (legs + waist + partial torso)</td><td class="n">4,200</td><td class="n">42%</td><td>CNC Al 7075 critical load parts, MJF PA12 covers, COTS fasteners/bearings, actuators for legs first</td></tr>
+      <tr><td>Actuators / drivers (priority joints)</td><td class="n">2,400</td><td class="n">24%</td><td>Hip/knee/ankle + waist; wrist/hand DOF deferred if short</td></tr>
+      <tr><td>Compute + sensors</td><td class="n">1,600</td><td class="n">16%</td><td>Jetson Orin Nano 8GB or strong x86 + webcam/IMU, mics, SSD</td></tr>
+      <tr><td>Electrical / safety</td><td class="n">700</td><td class="n">7%</td><td>Pack + BMS, contactor, e-stop, wiring, bench PSU</td></tr>
+      <tr><td>Cloud / model inference</td><td class="n">600</td><td class="n">6%</td><td>H100/L40S rental hours for Nemotron BF16/FP8, or NVFP4 box time; HF bandwidth</td></tr>
+      <tr><td>Tools / fixtures / consumables</td><td class="n">300</td><td class="n">3%</td><td>Torque tools, threadlocker, labels, print filament</td></tr>
+      <tr><td>Contingency</td><td class="n">200</td><td class="n">2%</td><td>Broken MJF reprints, extra COTS</td></tr>
+      <tr class="total"><td>Total</td><td class="n">10,000</td><td class="n">100%</td><td></td></tr>
+    </table>
+
+    <p>Stage-level allocation of the same cap, generated from the kit's own plan
+       (<code>asimov.assembly_plan(10_000)</code>). A stage closes only when its exit criteria are met.</p>
+    <table>
+      <tr><th>#</th><th>Stage</th><th>ASV1 codes</th><th>Hours</th><th class="n">Allocated</th><th>Exit criteria</th></tr>
+      <tr><td>0</td><td>Preparation &amp; safety</td><td>—</td><td>4–8h</td><td class="n">$365</td><td>Tools, ESD, e-stop plan, OpenCrane / support fixture ready</td></tr>
+      <tr><td>1</td><td>Right leg</td><td>500</td><td>8–16h</td><td class="n">$1,565</td><td>R leg free-spins on bench; limit switches verified</td></tr>
+      <tr><td>2</td><td>Left leg</td><td>600</td><td>8–16h</td><td class="n">$1,565</td><td>L leg mirrors R; both pass joint range checklist</td></tr>
+      <tr><td>3</td><td>Waist / pelvis</td><td>200</td><td>4–10h</td><td class="n">$544</td><td>Yaw interface torque-checked; harness pass-through clear</td></tr>
+      <tr><td>4</td><td>Torso structure</td><td>100</td><td>6–12h</td><td class="n">$816</td><td>Battery bay + IMU mount + speaker bracket installed</td></tr>
+      <tr><td>5</td><td>Right arm + hand</td><td>300/350</td><td>8–14h</td><td class="n">$1,088</td><td>R arm gravity-comp smoke; hand tendons/gears free</td></tr>
+      <tr><td>6</td><td>Left arm + hand</td><td>400/450</td><td>8–14h</td><td class="n">$1,088</td><td>L arm mirrors R</td></tr>
+      <tr><td>7</td><td>Head + sensors</td><td>700</td><td>4–8h</td><td class="n">$454</td><td>Camera + mics routed; neck yaw/pitch range OK</td></tr>
+      <tr><td>8</td><td>Electrical harness &amp; power</td><td>—</td><td>6–12h</td><td class="n">$590</td><td>Bus voltages green; e-stop cuts all motor power</td></tr>
+      <tr><td>9</td><td>Compute stack (Orin / RPi + Nemotron path)</td><td>—</td><td>4–10h</td><td class="n">$1,721</td><td>OS boots; robot daemon + SOL GPT / Nemotron doctor green</td></tr>
+      <tr><td>10</td><td>MuJoCo sim parity + policy smoke</td><td>—</td><td>4–8h</td><td class="n">$91</td><td><code>asimov.xml</code> loads; joint names match firmware map</td></tr>
+      <tr><td>11</td><td>Commission + $CLAWD passport</td><td>—</td><td>2–6h</td><td class="n">$113</td><td>Supported stand walk/test; on-chain passport minted</td></tr>
+      <tr class="total"><td></td><td>Total allocated</td><td></td><td></td><td class="n">$10,000</td><td></td></tr>
+    </table>
+
+    <div class="cards">
+      <div class="card"><h3>Phase A · Weeks 1–2</h3><p><strong style="color:#e8edf9">Foundations — $1.0k–1.5k.</strong> Freeze the BOM revision, buy tools / e-stop / bench PSU, clone the hub and smoke the MuJoCo sim, run the Nemotron doctor. Done when the safety checklist is signed and the XML loads.</p></div>
+      <div class="card"><h3>Phase B · Weeks 3–6</h3><p><strong style="color:#e8edf9">Legs + compute — $5.5k–6.5k.</strong> The highest spend: load-path parts and leg actuators (do not cheap out on the hip), both legs assembled and bench-tested, Orin Nano / RPi compute image with the robot daemon up.</p></div>
+      <div class="card"><h3>Phase C · Weeks 7–10</h3><p><strong style="color:#e8edf9">Torso, waist, one arm — $2.0k–2.5k.</strong> Waist + torso structure with battery bay and IMU, one full arm, the electrical tree with a dual-channel e-stop that must pass before any free motion.</p></div>
+      <div class="card"><h3>Phase D · Weeks 11–13</h3><p><strong style="color:#e8edf9">Brain + commission — $0.5k–1.0k.</strong> Head sensors if budget remains, Nemotron vision tests, a supported stand motion profile, and the $CLAWD passport + docs publish that closes the build.</p></div>
+    </div>
+    <p>Deliberately deferred at $10k: full dual-arm fine manipulation, free unsupported outdoor walking, an on-prem H100,
+       and production mold tooling. A phase-2 (+$5k) typically finishes the second arm, the head suite, and actuator spares.</p>
+  </section>
+
+  <section>
+    <h2>02 / Onboarding</h2>
+    <div class="cards">
+      <div class="card"><h3>🛠️ Builders</h3><p>Clone the Solana Robotics Kit hub, run the inventory scan and the Nemotron doctor, and start at <strong style="color:#e8edf9">Stage 0 — preparation &amp; safety</strong>: tools, e-stop plan, support fixture, ESD. Then work the stage map in order; a stage closes only at its exit criteria. Current kit snapshot: 132 STEP files, 28 sim meshes, MuJoCo XML present.</p></div>
+      <div class="card"><h3>🕹️ Operators</h3><p>Commissioning (Stage 11) mints the robot's <strong style="color:#e8edf9">$CLAWD passport</strong> — the robot's on-chain identity — and the operator console can be token-gated with $CLAWD (<code>8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump</code>). The brain proposes; a human approves, externally, with their own wallet.</p></div>
+      <div class="card"><h3>💜 Supporters</h3><p>Back the build milestone by milestone against the published stage plan above — every dollar maps to a stage and its exit criteria. Collection is not open yet: payment collection stays disabled until a treasury and funding policy are configured. There is nothing to pay on this page today.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 / The proposed fee-to-hardware model</h2>
+    <p>The brain already runs a live job market on its pay surface: agents pay per robot job in USDC over
+       <strong style="color:#e8edf9">x402</strong> on Solana (inspect <strong style="color:#e8edf9">0.01 USDC</strong> per scan ·
+       pick-place <strong style="color:#e8edf9">0.05 USDC</strong> per cycle · survey <strong style="color:#e8edf9">0.25 USDC</strong> per zone ·
+       telemetry <strong style="color:#e8edf9">0.001 USDC</strong> per minute). Jobs execute simulation-only today — the rail is real,
+       the motion is not.</p>
+    <p><strong style="color:#e8edf9">Proposal:</strong> route the net fees earned by the robot's job markets into this fund and allocate them
+       against the stage plan above — mechanical core first — so work the robot sells to agents buys the hardware the robot
+       is built from. Fees become milestones; milestones become a robot.</p>
+    <p>This model is <em>proposed</em>, not configured: no treasury exists yet, no fee routing is wired, and no funds are
+       collected through this page.</p>
+  </section>
+
+  <div class="disclaimer">Payment collection stays disabled until a treasury and funding policy are configured. All robotics controls on the live sites are simulations. No real robot or donation/payment flow is connected. The brain is non-executing: it monitors and proposes; it does not hold private keys, sign, or submit transactions.</div>
+
+  <footer>CLAWD ASV-1 · Solana Robotics Kit · Powered by $CLAWD · Brain: Meta Mesh for the Brain (Brain2Qwerty × Solana)</footer>
+</main>
+</html>
