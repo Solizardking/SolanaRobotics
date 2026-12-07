@@ -11,7 +11,7 @@ Routes:
   GET  /hub             assembly docs + ASIMOV-1 glTF viewer + robot state
   GET  /healthz         {"ok": true}
   GET  /api/status      service / wallet / robot-link status (Menlo shape)
-  POST /api/chat        chat proxy -> brain /api/opengateway/chat
+  POST /api/chat        chat proxy -> brain /api/openrouter/chat
   POST /api/voice/session  GPT-Live session negotiation (key stays server-side)
   POST /api/twin/state  twin page reports its mode (stand/move/damp)
 
@@ -198,7 +198,7 @@ Keep answers short, precise, and grounded in these facts."""
 
 
 def chat_reply(messages):
-    """Proxy a chat turn to the brain's OpenGateway route and normalize."""
+    """Proxy a chat turn to the brain's OpenRouter route and normalize."""
     msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
     for m in messages[-12:]:
         role = m.get("role")
@@ -207,7 +207,7 @@ def chat_reply(messages):
             msgs.append({"role": role, "content": content[:4000]})
     body = json.dumps({"messages": msgs}).encode()
     req = urllib.request.Request(
-        BRAIN_ORIGIN + "/api/opengateway/chat",
+        BRAIN_ORIGIN + "/api/openrouter/chat",
         data=body,
         headers={"Content-Type": "application/json"},
         method="POST",

@@ -9,7 +9,7 @@ One small service (Python stdlib HTTP server; single dependency
 | `GET /hub` | Assembly docs (pre-rendered from `docs/ASIMOV_*.md`, `docs/PLAN_10K_HARDWARE.md`, `docs/NEMOTRON_OMNI.md`), an ASIMOV-1 glTF viewer with the model's joint table, and a **Robot state (Menlo SDK shape)** panel fed by `/api/status`. |
 | `GET /healthz` | `{"ok": true}` |
 | `GET /api/status` | Service state: mode `sim`, motion `disabled`, wallet (below), robot link state (below), voice config state, brain reachability. |
-| `POST /api/chat` | Chat proxy → brain service `POST /api/opengateway/chat` (persona grounded in the hub docs). Normalized to `{reply, brain_ok}`. |
+| `POST /api/chat` | Chat proxy → brain service `POST /api/openrouter/chat` (persona grounded in the hub docs). Normalized to `{reply, brain_ok}`. |
 | `POST /api/voice/session` | GPT-Live session negotiation (below). |
 | `POST /api/twin/state` | The twin page reports its mode so `/api/status` reflects it. |
 
@@ -64,7 +64,7 @@ generated**, by this service:
 The companion's target voice path is GPT-Live shaped: full-duplex voice
 in the browser over WebRTC, with client delegation — delegated work/tool
 calls from the live model forward to our backend agent path
-(`/api/chat` → brain/OpenGateway).
+(`/api/chat` → brain/OpenRouter).
 
 - `POST /api/voice/session`: if `OPENAI_API_KEY` is set on the service,
   the server negotiates the session with OpenAI server-side (the key
