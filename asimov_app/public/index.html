@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASIMOV-1 Digital Twin · Solana Robotics</title>
+<link rel="icon" href="/brand/symbol-favicon-color.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --carbon:#090909; --graphite:#12151B; --panel:#12151B; --panel2:#151923;
+  --line:#232936; --silver:#DBDBDB; --lab:#F5F7FA; --dim:#9aa3b2;
+  --purple:#9945FF; --green:#14F195; --red:#ff5470; --amber:#ffb454;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--carbon);color:var(--lab);
+  font-family:Inter,system-ui,sans-serif;font-size:14px;overflow:hidden}
+header.brand{height:52px;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:var(--graphite);border-bottom:1px solid var(--line)}
+header.brand img{width:28px;height:28px}
+header.brand .name{font-family:"Space Grotesk",sans-serif;font-weight:700;
+  letter-spacing:.14em;font-size:14px}
+header.brand .name span{color:var(--green)}
+header.brand .robot{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  color:var(--silver);border:1px solid var(--line);border-radius:6px;
+  padding:3px 9px;background:var(--panel2)}
+header.brand nav{margin-left:auto;display:flex;gap:16px;align-items:center}
+header.brand nav a{color:var(--silver);text-decoration:none;font-size:13px}
+header.brand nav a:hover{color:var(--lab)}
+#alerts-badge{position:relative;cursor:pointer;border:1px solid var(--line);
+  background:var(--panel2);color:var(--green);border-radius:6px;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;padding:4px 10px}
+#alerts-badge.has-alerts{color:#090909;background:var(--amber);border-color:var(--amber)}
+#alerts-pop{position:absolute;top:60px;right:16px;width:320px;z-index:60;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;display:none;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#alerts-pop.open{display:block}
+#alerts-pop h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--dim)}
+#alerts-pop .a-item{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  padding:5px 0;border-top:1px solid var(--line)}
+#safety{padding:6px 16px;background:rgba(255,180,84,.07);
+  border-bottom:1px solid var(--line);color:var(--silver);font-size:12.5px}
+#safety b{color:var(--amber)}
+#layout{display:grid;grid-template-columns:300px 1fr 340px;
+  height:calc(100vh - 52px - 31px)}
+aside{overflow-y:auto;padding:14px;background:var(--carbon)}
+aside.left{border-right:1px solid var(--line)}
+aside.right{border-left:1px solid var(--line)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;margin-bottom:14px}
+.panel h3{margin:0 0 10px;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim);font-weight:600}
+.panel h3 .sim{color:var(--amber);border:1px solid var(--amber);
+  border-radius:4px;padding:0 5px;font-size:10px;margin-left:6px}
+.kv{display:flex;justify-content:space-between;gap:10px;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;padding:3px 0}
+.kv b{color:var(--dim);font-weight:400}
+.mode-row{display:flex;gap:8px}
+.mode-btn{flex:1;padding:9px 0;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--silver);cursor:pointer;
+  font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.08em;
+  font-size:13px}
+.mode-btn.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.mode-btn[data-mode="damp"].active{background:#3a3f4d;border-color:#3a3f4d}
+.cam-row{display:flex;gap:8px;margin-top:8px}
+.cam-btn{flex:1;padding:7px 0;border-radius:8px;border:1px solid var(--line);
+  background:transparent;color:var(--silver);cursor:pointer;font-size:12.5px}
+.cam-btn.active{border-color:var(--green);color:var(--green)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+  background:var(--green);margin-right:8px;vertical-align:1px}
+.dot.warn{background:var(--amber)} .dot.down{background:var(--red)}
+.subsys{font-size:13px;padding:4px 0;display:flex;justify-content:space-between}
+.subsys span.tag{color:var(--dim);font-size:11px;font-family:"IBM Plex Mono",monospace}
+#wallet-chip{cursor:pointer}
+#wallet-chip .addr{font-family:"IBM Plex Mono",monospace;font-size:12.5px;
+  color:var(--lab)}
+#twin-wrap{position:relative;background:#0c0e13}
+#twin-canvas{position:absolute;inset:0}
+#twin-canvas canvas{display:block}
+#flash{position:absolute;top:18px;left:50%;transform:translateX(-50%);
+  font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.06em;
+  font-size:15px;padding:8px 18px;border-radius:8px;opacity:0;
+  transition:opacity .25s;pointer-events:none;z-index:30}
+#flash.ok{background:rgba(20,241,149,.16);color:var(--green);
+  border:1px solid var(--green)}
+#flash.fail{background:rgba(255,84,112,.16);color:var(--red);
+  border:1px solid var(--red)}
+#teleop-hint{position:absolute;left:14px;bottom:12px;z-index:20;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--dim);
+  background:rgba(9,9,9,.65);border:1px solid var(--line);border-radius:8px;
+  padding:7px 10px;line-height:1.7}
+#teleop-hint b{color:var(--silver);font-weight:500}
+table.joints{border-collapse:collapse;width:100%;
+  font-family:"IBM Plex Mono",monospace;font-size:11px}
+table.joints th,table.joints td{border-bottom:1px solid var(--line);
+  padding:3px 4px;text-align:right;white-space:nowrap}
+table.joints th{color:var(--dim);font-weight:400;text-align:right;
+  position:sticky;top:0;background:var(--panel)}
+table.joints td:first-child,table.joints th:first-child{text-align:left;
+  color:var(--silver)}
+td.hot{color:var(--red);font-weight:600}
+#log{list-style:none;margin:0;padding:0;font-family:"IBM Plex Mono",monospace;
+  font-size:11.5px;line-height:1.65}
+#log li{border-bottom:1px solid rgba(35,41,54,.6);padding:3px 0;
+  word-break:break-word}
+#log .t{color:var(--dim);margin-right:7px}
+#log .info{color:var(--silver)} #log .warn{color:var(--amber)}
+#log .error{color:var(--red)} #log .ok{color:var(--green)}
+/* companion PiP */
+#companion{position:absolute;right:14px;bottom:12px;width:324px;z-index:40;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#companion .head{display:flex;align-items:center;gap:8px;padding:8px 12px;
+  border-bottom:1px solid var(--line)}
+#companion .head img{width:20px;height:20px}
+#companion .head .t{font-family:"Space Grotesk",sans-serif;font-weight:700;
+  font-size:12px;letter-spacing:.1em}
+#companion .head .face{color:var(--dim);font-size:11px;margin-left:auto}
+#companion-view{position:relative;height:290px;background:#0c0e13}
+#companion-view canvas{display:block}
+#companion-loading{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;color:var(--dim);
+  font-size:12px;background:rgba(12,14,19,.92);z-index:5}
+#companion-loading.hidden{display:none}
+.spinner{width:34px;height:34px;border:4px solid var(--line);
+  border-top-color:var(--purple);border-radius:50%;
+  animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#chat-log{height:118px;overflow-y:auto;padding:8px 12px;font-size:12.5px;
+  line-height:1.5;border-top:1px solid var(--line)}
+#chat-log .msg{margin:4px 0}
+#chat-log .who{font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+#chat-log .user .body{color:var(--lab)}
+#chat-log .bot .body{color:var(--silver)}
+#voice-note{display:none;margin:0 12px 8px;padding:7px 9px;font-size:12px;
+  border:1px solid var(--amber);color:var(--amber);border-radius:8px}
+#chat-form{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+#chat-input{flex:1;background:var(--carbon);border:1px solid var(--line);
+  border-radius:8px;color:var(--lab);padding:8px 10px;font-size:13px;
+  font-family:Inter,sans-serif}
+#chat-input:focus{outline:1px solid var(--purple)}
+.chat-btn{border:1px solid var(--line);background:var(--panel);color:var(--silver);
+  border-radius:8px;padding:0 12px;cursor:pointer;font-size:15px}
+.chat-btn.primary{background:var(--purple);border-color:var(--purple);color:#fff;
+  font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:12.5px;
+  letter-spacing:.05em}
+.chat-btn.recording{background:rgba(255,84,112,.25);border-color:var(--red);
+  color:var(--red)}
+.chat-btn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:1100px){
+  #layout{grid-template-columns:1fr;grid-template-rows:52vh auto auto;
+    overflow-y:auto}
+  aside{overflow:visible}
+  #companion{position:static;width:auto;margin:10px}
+}
+</style>
+</head>
+<body>
+<header class="brand">
+  <img src="/brand/symbol-dark-bg.svg" alt="Solana Robotics — Claw Ring mark">
+  <div class="name">ASIMOV <span>·</span> SOLANA ROBOTICS</div>
+  <div class="robot">ASIMOV-1 · ASV1</div>
+  <button id="alerts-badge">NO ALERTS</button>
+  <nav>
+    <a href="/hub">Hub · docs + model</a>
+  </nav>
+</header>
+<div id="alerts-pop"><h4>ACTIVE ALERTS</h4><div id="alerts-list">
+  <div class="a-item">No active alerts.</div></div></div>
+<div id="safety"><b>Simulated twin.</b> No robot is connected; nothing here
+  moves physical hardware. Space is a sim stop only. ·
+  Kinematic approximation, not an actuator model.</div>
+
+<div id="layout">
+  <aside class="left">
+    <div class="panel">
+      <h3>Mode · Menlo shape</h3>
+      <div class="mode-row">
+        <button class="mode-btn" data-mode="damp">DAMP</button>
+        <button class="mode-btn active" data-mode="stand">STAND</button>
+        <button class="mode-btn" data-mode="move">MOVE</button>
+      </div>
+      <div class="cam-row">
+        <button class="cam-btn active" id="cam-orbit">Third-person</button>
+        <button class="cam-btn" id="cam-fpv">FPV (head)</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Twin state <span class="sim">SIMULATED</span></h3>
+      <div class="kv"><b>mode</b><span id="st-mode">stand</span></div>
+      <div class="kv"><b>armed</b><span>false (sim)</span></div>
+      <div class="kv"><b>faulted</b><span id="st-faulted">false</span></div>
+      <div class="kv"><b>battery</b><span id="st-battery">—</span></div>
+      <div class="kv"><b>hottest joint</b><span id="st-hottest">—</span></div>
+      <div class="kv"><b>state age</b><span id="st-age">—</span></div>
+      <div class="kv"><b>update rate</b><span id="st-rate">—</span></div>
+      <div class="kv"><b>robot link</b><span id="st-link">livekit · not configured</span></div>
+    </div>
+    <div class="panel" id="wallet-chip" title="Click to copy">
+      <h3>Asimov's wallet · display only</h3>
+      <div id="wallet-body"><span class="addr">loading…</span></div>
+    </div>
+    <div class="panel">
+      <h3>Subsystem health</h3>
+      <div id="subsys"></div>
+      <div style="color:var(--dim);font-size:11px;margin-top:6px">
+        Cloud = brain link (live check). Others simulated.</div>
+    </div>
+  </aside>
+
+  <div id="twin-wrap">
+    <div id="twin-canvas"></div>
+    <div id="flash"></div>
+    <div id="teleop-hint">
+      <b>W</b> fwd · <b>S</b> back · <b>A/D</b> strafe · <b>Q/E</b> turn ·
+      <b>Space</b> stop<br>Teleop active in MOVE (engages from STAND).
+    </div>
+    <div id="companion">
+      <div class="head">
+        <img src="/brand/symbol-dark-bg.svg" alt="">
+        <div class="t">COMPANION</div>
+        <div class="face">operator face · ASV1</div>
+      </div>
+      <div id="companion-view">
+        <div id="companion-loading"><div class="spinner"></div>
+          <div>Loading avatar + animations…</div></div>
+      </div>
+      <div id="chat-log"></div>
+      <div id="voice-note"></div>
+      <form id="chat-form">
+        <input id="chat-input" type="text" autocomplete="off"
+          placeholder="Ask about the build, the plan, status…">
+        <button type="button" class="chat-btn" id="mic-btn" title="Voice">🎤</button>
+        <button type="submit" class="chat-btn primary" id="send-btn">SEND</button>
+      </form>
+    </div>
+  </div>
+
+  <aside class="right">
+    <div class="panel">
+      <h3>Joints · MuJoCo asimov.xml <span class="sim">SIMULATED</span></h3>
+      <div style="max-height:46vh;overflow-y:auto">
+      <table class="joints">
+        <thead><tr><th>joint</th><th>pos rad</th><th>A</th><th>°C</th></tr></thead>
+        <tbody id="joint-rows"></tbody>
+      </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Event log</h3>
+      <ul id="log"></ul>
+    </div>
+  </aside>
+</div>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.177.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.177.0/examples/jsm/",
+    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.min.js"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+/* ============================================================ shared === */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const nowT = () => new Date().toTimeString().slice(0, 8);
+
+const logEl = $('log');
+function logEvent(sev, text) {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="t">${nowT()}</span><span class="${sev}">${text}</span>`;
+  logEl.prepend(li);
+  while (logEl.children.length > 200) logEl.lastChild.remove();
+}
+
+const activeAlerts = new Map(); // key -> {msg}
+function raiseAlert(key, msg) {
+  if (activeAlerts.has(key)) return;
+  activeAlerts.set(key, { msg });
+  logEvent('warn', `ALERT raised: ${msg}`);
+  renderAlerts();
+}
+function clearAlert(key, msg) {
+  if (!activeAlerts.delete(key)) return;
+  logEvent('info', `alert cleared: ${msg}`);
+  renderAlerts();
+}
+function renderAlerts() {
+  const badge = $('alerts-badge');
+  const n = activeAlerts.size;
+  badge.textContent = n === 0 ? 'NO ALERTS' : `${n} ALERT${n > 1 ? 'S' : ''}`;
+  badge.classList.toggle('has-alerts', n > 0);
+  $('alerts-list').innerHTML = n === 0
+    ? '<div class="a-item">No active alerts.</div>'
+    : [...activeAlerts.values()].map(a =>
+        `<div class="a-item">⚠ ${a.msg}</div>`).join('');
+  $('st-faulted').textContent = String(n > 0);
+}
+$('alerts-badge').addEventListener('click', () =>
+  $('alerts-pop').classList.toggle('open'));
+
+const flashEl = $('flash');
+let flashTimer = null;
+function flash(ok, text) {
+  flashEl.textContent = text;
+  flashEl.className = ok ? 'ok' : 'fail';
+  flashEl.style.opacity = '1';
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { flashEl.style.opacity = '0'; }, 1300);
+}
+
+/* ============================================================== twin === */
+const sim = {
+  mode: 'stand',            // damp | stand | move
+  heading: 0,               // rad, three.js Y rotation
+  pos: new THREE.Vector3(0, 0, 0),
+  keys: new Set(),
+  moving: false,
+  walkPhase: 0,
+  battery: 96.4,
+  camMode: 'orbit',
+  joints: new Map(),        // name -> telemetry {angle, current, temp, load, spikeUntil}
+  fps: 60,
+  lastFrameAt: performance.now(),
+};
+
+let twinScene, twinCamera, twinRenderer, orbitControls;
+let teleopGroup, headBody = null, pelvisBody = null;
+const bodyByName = new Map();
+const jointDrivers = [];    // {joint, group, baseQuat}
+let skeleton = null;
+
+function mjQuat(q) { // MuJoCo wxyz -> THREE xyzw
+  return new THREE.Quaternion(q[1], q[2], q[3], q[0]);
+}
+
+async function buildTwin() {
+  const wrap = $('twin-canvas');
+  twinScene = new THREE.Scene();
+  twinScene.background = new THREE.Color(0x0c0e13);
+  twinScene.fog = new THREE.Fog(0x0c0e13, 9, 22);
+  twinCamera = new THREE.PerspectiveCamera(
+    50, wrap.clientWidth / wrap.clientHeight, 0.05, 100);
+  twinCamera.position.set(2.4, 1.7, 2.6);
+  twinRenderer = new THREE.WebGLRenderer({ antialias: true });
+  twinRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  twinRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  wrap.appendChild(twinRenderer.domElement);
+
+  twinScene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 1.5);
+  key.position.set(3, 5, 2); twinScene.add(key);
+  const rim = new THREE.DirectionalLight(0x14F195, 0.7);
+  rim.position.set(-3, 2, -3); twinScene.add(rim);
+  const fill = new THREE.DirectionalLight(0x9945FF, 0.35);
+  fill.position.set(0, 2, -4); twinScene.add(fill);
+
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(11, 48),
+    new THREE.MeshStandardMaterial({ color: 0x10131a, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; twinScene.add(floor);
+  const grid = new THREE.GridHelper(20, 40, 0x9945FF, 0x232936);
+  grid.material.transparent = true; grid.material.opacity = 0.5;
+  grid.position.y = 0.001; twinScene.add(grid);
+
+  orbitControls = new OrbitControls(twinCamera, twinRenderer.domElement);
+  orbitControls.target.set(0, 0.8, 0);
+
+  skeleton = await (await fetch('/asimov/skeleton.json')).json();
+  teleopGroup = new THREE.Group();
+  twinScene.add(teleopGroup);
+  const zUp = new THREE.Group();
+  zUp.rotation.x = -Math.PI / 2; // MuJoCo Z-up -> three.js Y-up
+  teleopGroup.add(zUp);
+
+  const stl = new STLLoader();
+  const geoCache = new Map();
+  async function geometry(file) {
+    if (!geoCache.has(file)) {
+      geoCache.set(file, await stl.loadAsync('/asimov/meshes/' + file));
+    }
+    return geoCache.get(file);
+  }
+  const matBody = new THREE.MeshStandardMaterial(
+    { color: 0xb9bdc7, metalness: 0.55, roughness: 0.42 });
+  const matDark = new THREE.MeshStandardMaterial(
+    { color: 0x3c4353, metalness: 0.6, roughness: 0.5 });
+
+  async function buildBody(def, parent) {
+    const g = new THREE.Group();
+    g.position.fromArray(def.pos);
+    g.quaternion.copy(mjQuat(def.quat));
+    g.userData.baseQuat = g.quaternion.clone();
+    parent.add(g);
+    bodyByName.set(def.name, g);
+    if (def.name === 'pelvis_link') pelvisBody = g;
+    if (def.name === 'neck_pitch_link') headBody = g;
+    for (const j of def.joints) {
+      if (j.type === 'hinge') {
+        jointDrivers.push({ joint: j, group: g, baseQuat: g.quaternion.clone() });
+        sim.joints.set(j.name, {
+          angle: j.ref || 0, current: 0.3,
+          temp: 35 + Math.random() * 6, load: 0, spikeUntil: 0,
+          range: j.range,
+        });
+      }
+    }
+    for (const geom of def.geoms) {
+      if (!geom.file) continue;
+      const geo = await geometry(geom.file);
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(
+        geo, def.name === 'pelvis_link' ? matDark : matBody);
+      mesh.position.fromArray(geom.pos);
+      mesh.quaternion.copy(mjQuat(geom.quat));
+      g.add(mesh);
+    }
+    for (const child of def.children) await buildBody(child, g);
+  }
+  for (const rootDef of skeleton.roots) await buildBody(rootDef, zUp);
+
+  buildJointTable();
+  logEvent('ok', `twin assembled: ${skeleton.counts.meshPlacements} meshes, ` +
+    `${skeleton.counts.hingeJoints} hinge joints (MuJoCo asimov.xml)`);
+}
+
+function buildJointTable() {
+  const tb = $('joint-rows');
+  tb.innerHTML = '';
+  for (const j of skeleton.joints) {
+    const tr = document.createElement('tr');
+    if (j.type === 'free') {
+      tr.innerHTML = `<td>${j.name}</td><td id="jr-${j.name}">0.630</td>` +
+        `<td>—</td><td>—</td>`;
+    } else {
+      tr.innerHTML = `<td>${j.name.replace(/_joint$/, '')}</td>` +
+        `<td id="jr-${j.name}">0.00</td><td id="jc-${j.name}">0.0</td>` +
+        `<td id="jt-${j.name}">36</td>`;
+    }
+    tb.appendChild(tr);
+  }
+}
+
+/* ---------------------------------------------------------- teleop ----- */
+const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE'];
+function reportMode() {
+  fetch('/api/twin/state', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: sim.mode }),
+  }).catch(() => {});
+}
+function setMode(mode, silent) {
+  if (sim.mode === mode) return;
+  sim.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === mode));
+  $('st-mode').textContent = mode;
+  if (!silent) {
+    logEvent(mode === 'damp' ? 'warn' : 'info',
+      `mode -> ${mode.toUpperCase()}${mode === 'damp' ? ' (limp, commands fail)' : ''}`);
+  }
+  reportMode();
+}
+document.querySelectorAll('.mode-btn').forEach(b =>
+  b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+$('cam-orbit').addEventListener('click', () => setCam('orbit'));
+$('cam-fpv').addEventListener('click', () => setCam('fpv'));
+function setCam(mode) {
+  sim.camMode = mode;
+  $('cam-orbit').classList.toggle('active', mode === 'orbit');
+  $('cam-fpv').classList.toggle('active', mode === 'fpv');
+  orbitControls.enabled = mode === 'orbit';
+  logEvent('info', `camera -> ${mode === 'fpv' ? 'FPV (head)' : 'third-person'}`);
+}
+
+function commandFeedback(ok, label) {
+  flash(ok, ok ? `Command sent · ${label}` : `Command failed · ${label}`);
+  logEvent(ok ? 'ok' : 'error',
+    ok ? `teleop command accepted: ${label}` : `teleop command FAILED: ${label}`);
+}
+window.addEventListener('keydown', (e) => {
+  const tag = (document.activeElement || {}).tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    sim.keys.clear();
+    commandFeedback(true, 'STOP');
+    logEvent('info', 'sim stop (Space) — motion halted in sim only');
+    return;
+  }
+  if (!MOVE_KEYS.includes(e.code) || e.repeat) return;
+  if (sim.mode === 'damp') {
+    commandFeedback(false, `${e.code.slice(3)} · twin is DAMP`);
+    logEvent('error', `movement command rejected in DAMP mode (${e.code})`);
+    return;
+  }
+  if (sim.mode === 'stand') {
+    setMode('move');
+    logEvent('info', 'teleop engaged (STAND -> MOVE)');
+  }
+  sim.keys.add(e.code);
+  commandFeedback(true, e.code.slice(3));
+});
+window.addEventListener('keyup', (e) => sim.keys.delete(e.code));
+
+/* ------------------------------------------------------------- sim ----- */
+const WALK = {
+  left_hip_pitch_joint:    { amp: 0.45, ph: 0 },
+  right_hip_pitch_joint:   { amp: 0.45, ph: Math.PI },
+  left_knee_joint:         { amp: 0.55, ph: -0.5, posOnly: true },
+  right_knee_joint:        { amp: 0.55, ph: Math.PI - 0.5, posOnly: true },
+  left_ankle_pitch_joint:  { amp: 0.22, ph: Math.PI },
+  right_ankle_pitch_joint: { amp: 0.22, ph: 0 },
+  left_shoulder_pitch_joint:  { amp: 0.32, ph: Math.PI },
+  right_shoulder_pitch_joint: { amp: 0.32, ph: 0 },
+  left_elbow_joint:        { base: -0.25 },
+  right_elbow_joint:       { base: -0.25 },
+};
+const LOAD_JOINTS = new Set([
+  'left_hip_pitch_joint', 'right_hip_pitch_joint',
+  'left_knee_joint', 'right_knee_joint',
+  'left_hip_roll_joint', 'right_hip_roll_joint',
+  'left_shoulder_pitch_joint', 'right_shoulder_pitch_joint',
+]);
+
+function jointTarget(name, t) {
+  const w = WALK[name];
+  if (sim.mode === 'damp') {
+    if (name.includes('knee')) return 0.38;
+    if (name.includes('hip_pitch')) return 0.12;
+    if (name === 'neck_pitch_joint') return 0.32;
+    if (name.includes('shoulder_pitch')) return 0.18;
+    return 0;
+  }
+  if (sim.moving && w && w.amp) {
+    let v = w.amp * Math.sin(sim.walkPhase + w.ph);
+    if (w.posOnly) v = Math.max(0, v);
+    return v;
+  }
+  if (w && w.base) return w.base;
+  if (name === 'neck_yaw_joint') return 0.16 * Math.sin(t * 0.23);
+  if (name.includes('hip_pitch')) return 0.02 * Math.sin(t * 0.8);
+  return 0;
+}
+
+const _axis = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+function applyJointAngles(t) {
+  for (const d of jointDrivers) {
+    const name = d.joint.name;
+    const target = jointTarget(name, t);
+    const tel = sim.joints.get(name);
+    tel.angle += (target - tel.angle) * 0.35;
+    _axis.fromArray(d.joint.axis).normalize();
+    _q.setFromAxisAngle(_axis, tel.angle);
+    d.group.quaternion.copy(d.baseQuat).multiply(_q);
+  }
+  if (pelvisBody) {
+    // DAMP slump: pitch the pelvis forward and drop it slightly.
+    const slump = sim.mode === 'damp' ? 1 : 0;
+    pelvisBody.userData.slump = THREE.MathUtils.lerp(
+      pelvisBody.userData.slump || 0, slump, 0.06);
+    const s = pelvisBody.userData.slump;
+    _axis.set(0, 1, 0);
+    _q.setFromAxisAngle(_axis, 0.17 * s);
+    pelvisBody.quaternion.copy(pelvisBody.userData.baseQuat).multiply(_q);
+    pelvisBody.position.z = 0.63 - 0.055 * s;
+  }
+}
+
+function stepSim(dt, t) {
+  const fwd = (sim.keys.has('KeyW') ? 1 : 0) - (sim.keys.has('KeyS') ? 1 : 0);
+  const str = (sim.keys.has('KeyA') ? 1 : 0) - (sim.keys.has('KeyD') ? 1 : 0);
+  const turn = (sim.keys.has('KeyQ') ? 1 : 0) - (sim.keys.has('KeyE') ? 1 : 0);
+  sim.moving = sim.mode === 'move' && (fwd !== 0 || str !== 0 || turn !== 0);
+  if (sim.mode === 'move') {
+    sim.heading += turn * 1.15 * dt;
+    const sp = 0.55 * dt;
+    const fx = Math.cos(sim.heading), fz = -Math.sin(sim.heading);
+    const lx = -Math.sin(sim.heading), lz = -Math.cos(sim.heading);
+    sim.pos.x += (fx * fwd + lx * str) * sp;
+    sim.pos.z += (fz * fwd + lz * str) * sp;
+    if (fwd !== 0 || str !== 0) sim.walkPhase += dt * 5.2;
+    teleopGroup.position.copy(sim.pos);
+    teleopGroup.rotation.y = sim.heading;
+  }
+  applyJointAngles(t);
+
+  // telemetry model
+  for (const [name, tel] of sim.joints) {
+    const active = LOAD_JOINTS.has(name);
+    tel.load = sim.moving && active ? 0.75 + 0.2 * Math.sin(sim.walkPhase * 2) : 0.06;
+    if (sim.moving && active && Math.random() < dt * 0.006) {
+      tel.spikeUntil = t + 1.5;
+      logEvent('warn', `current spike on ${name} (simulated)`);
+    }
+    const spiking = t < tel.spikeUntil;
+    const spikeBoost = spiking ? 14 : 0;
+    tel.current = 0.3 + tel.load * 6.4 + spikeBoost * 0.62 +
+      Math.random() * 0.35;
+    const target = 36 + tel.load * 44 + spikeBoost;
+    tel.temp += (target - tel.temp) * Math.min(1, dt * 0.22);
+    if (tel.temp > 70) {
+      raiseAlert(`temp:${name}`,
+        `${name} hot at ${tel.temp.toFixed(0)} °C (simulated)`);
+    } else if (tel.temp < 67) {
+      clearAlert(`temp:${name}`, `${name} temperature back to normal`);
+    }
+    if (tel.current > 8.5) {
+      raiseAlert(`cur:${name}`, `${name} current spike ${tel.current.toFixed(1)} A (simulated)`);
+    } else if (tel.current < 8) {
+      clearAlert(`cur:${name}`, `${name} current normal`);
+    }
+  }
+  sim.battery = Math.max(0, sim.battery - dt * (sim.moving ? 0.02 : 0.0012));
+  if (sim.battery < 20) raiseAlert('battery', 'battery below 20% (simulated)');
+}
+
+/* ---------------------------------------------------- status / wallet -- */
+let fullWalletAddress = null;
+function renderWallet(w) {
+  const body = $('wallet-body');
+  if (!w) {
+    body.innerHTML = '<span class="addr" style="color:var(--dim)">' +
+      'wallet not configured</span>';
+    return;
+  }
+  fullWalletAddress = w.address;
+  const short = `${w.address.slice(0, 6)}…${w.address.slice(-6)}`;
+  const bal = w.balance_sol == null ? 'balance unavailable'
+    : `${w.balance_sol} SOL`;
+  body.innerHTML = `<span class="addr">${short}</span>` +
+    `<div class="kv"><b>balance</b><span>${bal}</span></div>`;
+}
+$('wallet-chip').addEventListener('click', () => {
+  if (fullWalletAddress) {
+    navigator.clipboard?.writeText(fullWalletAddress);
+    logEvent('info', 'wallet address copied (public address only)');
+  }
+});
+
+const SUBSYS = [
+  { id: 'fw', label: 'FW Link', tag: 'sim' },
+  { id: 'speaker', label: 'Speaker', tag: 'sim' },
+  { id: 'camera', label: 'Camera', tag: 'sim' },
+  { id: 'mic', label: 'Mic', tag: 'sim' },
+  { id: 'ble', label: 'BLE Radio', tag: 'sim' },
+  { id: 'cloud', label: 'Cloud', tag: 'brain link · live' },
+];
+function renderSubsys(cloudOk) {
+  $('subsys').innerHTML = SUBSYS.map(s => {
+    let cls = 'dot', state = 'ok';
+    if (s.id === 'cloud') {
+      cls += cloudOk ? '' : ' down'; state = cloudOk ? 'ok' : 'down';
+    }
+    if (s.id === 'mic' && !('webkitSpeechRecognition' in window)) {
+      cls += ' warn'; state = 'no SR';
+    }
+    return `<div class="subsys"><span><span class="${cls}"></span>${s.label}</span>` +
+      `<span class="tag">${s.tag} · ${state}</span></div>`;
+  }).join('');
+}
+renderSubsys(true);
+
+async function pollStatus() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    renderWallet(s.wallet);
+    renderSubsys(!!(s.brain && s.brain.reachable));
+    $('st-link').textContent = 'livekit · ' +
+      (s.robot.configured ? 'configured' : 'not configured');
+  } catch { renderSubsys(false); }
+}
+pollStatus();
+setInterval(pollStatus, 30000);
+setInterval(reportMode, 15000);
+
+/* --------------------------------------------------------- DOM sync ---- */
+let domTimer = 0;
+function syncDom(dt) {
+  domTimer += dt;
+  if (domTimer < 0.15) return;
+  domTimer = 0;
+  let hottest = null;
+  for (const [name, tel] of sim.joints) {
+    const pos = $(`jr-${name}`), cur = $(`jc-${name}`), tmp = $(`jt-${name}`);
+    if (pos) pos.textContent = tel.angle.toFixed(2);
+    if (cur) cur.textContent = tel.current.toFixed(1);
+    if (tmp) {
+      tmp.textContent = tel.temp.toFixed(0);
+      tmp.className = tel.temp > 70 ? 'hot' : '';
+    }
+    if (!hottest || tel.temp > hottest.temp) hottest = { name, temp: tel.temp };
+  }
+  const baseRow = $('jr-floating_base');
+  if (baseRow) baseRow.textContent =
+    (0.63 - 0.055 * ((pelvisBody && pelvisBody.userData.slump) || 0)).toFixed(3);
+  $('st-battery').textContent = sim.battery.toFixed(1) + ' % (sim)';
+  if (hottest) $('st-hottest').textContent =
+    `${hottest.name.replace(/_joint$/, '')} · ${hottest.temp.toFixed(0)} °C`;
+  $('st-age').textContent = (dt * 1000).toFixed(0) + ' ms';
+  $('st-rate').textContent = sim.fps.toFixed(0) + ' Hz';
+}
+
+/* ========================================================= companion === */
+const ASSETS = '/assets/';
+const talkAnims = ['anim_1', 'anim_2', 'anim_3'];
+let cScene, cCamera, cRenderer, cMixer, vrm = null;
+let idleAction = null, currentAction = null;
+const animMap = new Map();
+let speaking = false, speakVol = 0;
+
+const blink = { on: false, timer: 0, since: 0, next: 3,
+  DUR: 0.15, MIN: 2.0, MAX: 8.0 };
+function scheduleBlink() {
+  blink.next = blink.MIN + Math.random() * (blink.MAX - blink.MIN);
+}
+
+const mixamoVRMRigMap = {
+  mixamorigHips: 'hips', mixamorigSpine: 'spine', mixamorigSpine1: 'chest',
+  mixamorigSpine2: 'upperChest', mixamorigNeck: 'neck', mixamorigHead: 'head',
+  mixamorigLeftShoulder: 'leftShoulder', mixamorigLeftArm: 'leftUpperArm',
+  mixamorigLeftForeArm: 'leftLowerArm', mixamorigLeftHand: 'leftHand',
+  mixamorigRightShoulder: 'rightShoulder', mixamorigRightArm: 'rightUpperArm',
+  mixamorigRightForeArm: 'rightLowerArm', mixamorigRightHand: 'rightHand',
+  mixamorigLeftUpLeg: 'leftUpperLeg', mixamorigLeftLeg: 'leftLowerLeg',
+  mixamorigLeftFoot: 'leftFoot', mixamorigLeftToeBase: 'leftToes',
+  mixamorigRightUpLeg: 'rightUpperLeg', mixamorigRightLeg: 'rightLowerLeg',
+  mixamorigRightFoot: 'rightFoot', mixamorigRightToeBase: 'rightToes',
+};
+
+async function loadMixamoAnimation(url, vrmObj) {
+  const loader = new FBXLoader();
+  const asset = await loader.loadAsync(url);
+  const clip = THREE.AnimationClip.findByName(asset.animations, 'mixamo.com');
+  const tracks = [];
+  const restInv = new THREE.Quaternion();
+  const parentRest = new THREE.Quaternion();
+  const qA = new THREE.Quaternion();
+  const motionHipsY = asset.getObjectByName('mixamorigHips').position.y;
+  const vrmHipsY = vrmObj.humanoid.getNormalizedBoneNode('hips').position.y;
+  const hipsScale = vrmHipsY / motionHipsY;
+  clip.tracks.forEach((track) => {
+    const parts = track.name.split('.');
+    const boneName = mixamoVRMRigMap[parts[0]];
+    const nodeName = vrmObj.humanoid?.getNormalizedBoneNode(boneName)?.name;
+    if (nodeName == null) return;
+    const prop = parts[1];
+    const rigNode = asset.getObjectByName(parts[0]);
+    rigNode.getWorldQuaternion(restInv).invert();
+    rigNode.parent.getWorldQuaternion(parentRest);
+    if (track instanceof THREE.QuaternionKeyframeTrack) {
+      for (let i = 0; i < track.values.length; i += 4) {
+        const flat = track.values.slice(i, i + 4);
+        qA.fromArray(flat).premultiply(parentRest).multiply(restInv)
+          .toArray(flat);
+        flat.forEach((v, idx) => { track.values[idx + i] = v; });
+      }
+      tracks.push(new THREE.QuaternionKeyframeTrack(
+        `${nodeName}.${prop}`, track.times,
+        track.values.map((v, i) =>
+          (vrmObj.meta?.metaVersion === '0' && i % 2 === 0 ? -v : v))));
+    } else if (track instanceof THREE.VectorKeyframeTrack) {
+      const value = track.values.map((v, i) =>
+        (vrmObj.meta?.metaVersion === '0' && i % 3 !== 1 ? -v : v) * hipsScale);
+      tracks.push(new THREE.VectorKeyframeTrack(
+        `${nodeName}.${prop}`, track.times, value));
+    }
+  });
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+}
+
+function playTalkAnim() {
+  if (!speaking || !currentAction) return;
+  let name;
+  const cur = currentAction.getClip()?.name;
+  do { name = talkAnims[Math.floor(Math.random() * talkAnims.length)]; }
+  while (talkAnims.length > 1 && name === cur);
+  const clip = animMap.get(name);
+  if (!clip) return;
+  const next = cMixer.clipAction(clip);
+  next.reset().setLoop(THREE.LoopOnce, 1).play();
+  next.clampWhenFinished = true;
+  currentAction.crossFadeTo(next, 0.5);
+  currentAction = next;
+}
+function backToIdle() {
+  if (idleAction && currentAction !== idleAction) {
+    currentAction.crossFadeTo(idleAction.reset().play(), 0.5);
+    currentAction = idleAction;
+  }
+}
+function setSpeaking(on) {
+  if (speaking === on) return;
+  speaking = on;
+  if (on) setTimeout(playTalkAnim, 350);
+  else backToIdle();
+}
+
+async function initCompanion() {
+  const view = $('companion-view');
+  cScene = new THREE.Scene();
+  cScene.background = new THREE.Color(0x0c0e13);
+  cCamera = new THREE.PerspectiveCamera(
+    42, view.clientWidth / view.clientHeight, 0.1, 100);
+  cCamera.position.set(0, 1.38, 2.1);
+  cRenderer = new THREE.WebGLRenderer({ antialias: true });
+  cRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  cRenderer.setSize(view.clientWidth, view.clientHeight);
+  cRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  view.appendChild(cRenderer.domElement);
+  new RGBELoader().load(ASSETS + 'background.hdr', (tex) => {
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    cScene.environment = tex;
+  });
+  cScene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.9);
+  dl.position.set(1, 2, 2); cScene.add(dl);
+  const look = new OrbitControls(cCamera, cRenderer.domElement);
+  look.target.set(0, 1.22, 0); look.enablePan = false;
+  look.minDistance = 0.8; look.maxDistance = 4; look.update();
+
+  const loader = new GLTFLoader();
+  loader.register((p) => new VRMLoaderPlugin(p));
+  try {
+    const gltf = await loader.loadAsync(ASSETS + 'waifu.vrm');
+    vrm = gltf.userData.vrm;
+    cScene.add(vrm.scene);
+    VRMUtils.rotateVRM0(vrm);
+    cMixer = new THREE.AnimationMixer(vrm.scene);
+    cMixer.addEventListener('finished', (e) => {
+      if (speaking && talkAnims.includes(e.action.getClip().name)) {
+        playTalkAnim();
+      }
+    });
+    for (const name of ['idle', ...talkAnims]) {
+      try {
+        const clip = await loadMixamoAnimation(ASSETS + name + '.fbx', vrm);
+        clip.name = name;
+        animMap.set(name, clip);
+      } catch (err) { console.error('anim preload', name, err); }
+    }
+    if (animMap.has('idle')) {
+      idleAction = cMixer.clipAction(animMap.get('idle'));
+      idleAction.play();
+      currentAction = idleAction;
+    }
+    $('companion-loading').classList.add('hidden');
+    logEvent('ok', 'companion avatar online (VRM, idle/talk set loaded)');
+  } catch (err) {
+    console.error('VRM load failed', err);
+    $('companion-loading').innerHTML =
+      '<div>Avatar failed to load — chat still works.</div>';
+  }
+}
+
+function companionTick(dt, t) {
+  if (cMixer) cMixer.update(dt);
+  if (vrm) {
+    vrm.update(dt);
+    const em = vrm.expressionManager;
+    blink.since += dt;
+    if (blink.on) {
+      blink.timer += dt;
+      const p = blink.timer / blink.DUR;
+      em.setValue('blink', Math.sin(Math.PI * Math.min(p, 1)));
+      if (p >= 1) { blink.on = false; em.setValue('blink', 0); }
+    } else if (blink.since > blink.next) {
+      blink.on = true; blink.timer = 0; blink.since = 0; scheduleBlink();
+    }
+    // synthetic lip flap while speaking (TTS / GPT-Live audio)
+    const target = speaking
+      ? (0.35 + 0.65 * Math.abs(Math.sin(t * 3.3))) *
+        (0.5 + 0.5 * Math.sin(t * 27))
+      : 0;
+    speakVol = THREE.MathUtils.lerp(speakVol, Math.abs(target), 0.45);
+    em.setValue('aa', clamp(speakVol, 0, 1));
+  }
+  if (cRenderer) cRenderer.render(cScene, cCamera);
+}
+
+/* -------------------------------------------------------------- chat --- */
+const chatLog = $('chat-log');
+const chatHistory = [];
+let voiceReplies = false;
+
+function addMsg(who, text) {
+  const div = document.createElement('div');
+  div.className = `msg ${who === 'you' ? 'user' : 'bot'}`;
+  div.innerHTML = `<div class="who">${who}</div><div class="body"></div>`;
+  div.querySelector('.body').textContent = text;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function twinStatusText() {
+  let hottest = null;
+  for (const [name, tel] of sim.joints) {
+    if (!hottest || tel.temp > hottest.temp) hottest = { name, temp: tel.temp };
+  }
+  const w = fullWalletAddress
+    ? `${fullWalletAddress.slice(0, 6)}…${fullWalletAddress.slice(-6)}`
+    : 'not configured';
+  return `Sim status: mode ${sim.mode.toUpperCase()}, battery ` +
+    `${sim.battery.toFixed(0)}% (simulated), hottest joint ` +
+    `${hottest ? hottest.name.replace(/_joint$/, '') : '—'} at ` +
+    `${hottest ? hottest.temp.toFixed(0) : '—'} °C, ` +
+    `${activeAlerts.size} active alert(s). Wallet ${w}. ` +
+    `Motion is disabled — this is a simulated twin.`;
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1.02;
+  u.onstart = () => setSpeaking(true);
+  u.onend = () => setSpeaking(false);
+  u.onerror = () => setSpeaking(false);
+  speechSynthesis.speak(u);
+}
+
+async function sendChat(text, opts = {}) {
+  const clean = text.trim();
+  if (!clean) return;
+  addMsg('you', clean);
+  chatHistory.push({ role: 'user', content: clean });
+  if (/^(status|twin status|report|how are you)\s*\??$/i.test(clean)) {
+    const reply = twinStatusText();
+    addMsg('asimov', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+    if (opts.voice || voiceReplies) speak(reply);
+    return;
+  }
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: chatHistory }),
+    });
+    const data = await res.json();
+    const reply = data.reply || 'No reply.';
+    addMsg('asimov', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+    if (opts.voice || voiceReplies) speak(reply);
+  } catch {
+    addMsg('asimov', 'Chat backend unreachable from here — try again shortly.');
+  }
+}
+$('chat-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('chat-input');
+  sendChat(input.value);
+  input.value = '';
+});
+
+/* ------------------------------------------------------------- voice --- */
+/* GPT-Live (OpenAI, model gpt-live-1.1) is the target voice path: the
+   browser talks WebRTC to OpenAI; the session is negotiated server-side by
+   POST /api/voice/session so the API key never reaches the browser.
+   Delegated work from the live model forwards to /api/chat (brain path).
+   Until OPENAI_API_KEY is set, the button reports not-configured and
+   offers the interim Web Speech fallback, explicitly labelled as such. */
+let livePc = null, liveAudio = null, liveActive = false;
+let interimRec = null;
+
+function voiceNote(html, show = true) {
+  const n = $('voice-note');
+  n.innerHTML = html;
+  n.style.display = show ? 'block' : 'none';
+}
+
+async function startGptLive(clientSecret) {
+  livePc = new RTCPeerConnection();
+  liveAudio = document.createElement('audio');
+  liveAudio.autoplay = true;
+  livePc.ontrack = (e) => { liveAudio.srcObject = e.streams[0]; };
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  stream.getTracks().forEach(tr => livePc.addTrack(tr, stream));
+  const dc = livePc.createDataChannel('oai-events');
+  let speakPulse = null;
+  dc.onmessage = async (ev) => {
+    let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+    if (msg.type === 'response.output_audio.delta') {
+      setSpeaking(true);
+      clearTimeout(speakPulse);
+      speakPulse = setTimeout(() => setSpeaking(false), 600);
+    }
+    // client delegation: the live model asks for work -> our backend agent
+    if (msg.type === 'response.function_call_arguments.done') {
+      let args = {};
+      try { args = JSON.parse(msg.arguments || '{}'); } catch {}
+      const prompt = args.prompt || args.input || args.message || '';
+      let result = 'no prompt supplied';
+      if (prompt) {
+        addMsg('you', `(voice delegation) ${prompt}`);
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages:
+              [...chatHistory, { role: 'user', content: prompt }] }),
+          });
+          const data = await res.json();
+          result = data.reply || result;
+          addMsg('asimov', result);
+        } catch { result = 'backend chat unreachable'; }
+      }
+      dc.send(JSON.stringify({
+        type: 'conversation.item.create',
+        item: { type: 'function_call_output', call_id: msg.call_id,
+                output: JSON.stringify({ result }) },
+      }));
+      dc.send(JSON.stringify({ type: 'response.create' }));
+    }
+  };
+  const offer = await livePc.createOffer();
+  await livePc.setLocalDescription(offer);
+  const resp = await fetch(
+    `https://api.openai.com/v1/realtime?model=${encodeURIComponent('gpt-live-1.1')}`,
+    { method: 'POST', body: offer.sdp,
+      headers: { 'Authorization': `Bearer ${clientSecret}`,
+                 'Content-Type': 'application/sdp' } });
+  if (!resp.ok) throw new Error(`realtime SDP exchange ${resp.status}`);
+  const answerSdp = await resp.text();
+  await livePc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
+  liveActive = true;
+  $('mic-btn').classList.add('recording');
+  voiceNote('GPT-Live voice connected (model gpt-live-1.1). ' +
+            'Delegated work routes to the backend agent path.', true);
+  logEvent('ok', 'GPT-Live voice session established');
+}
+
+function stopGptLive() {
+  if (livePc) { try { livePc.close(); } catch {} livePc = null; }
+  liveActive = false;
+  setSpeaking(false);
+  $('mic-btn').classList.remove('recording');
+  voiceNote('', false);
+}
+
+function startInterimSpeech() {
+  const SR = window.webkitSpeechRecognition || window.SpeechRecognition;
+  if (!SR) {
+    voiceNote('Voice not configured — add OPENAI_API_KEY. ' +
+              '(Interim Web Speech fallback is not available in this browser.)');
+    return;
+  }
+  voiceNote('Voice not configured — add OPENAI_API_KEY. ' +
+            'Using <b>interim Web Speech fallback</b> (not GPT-Live).');
+  interimRec = new SR();
+  interimRec.lang = 'en-US';
+  interimRec.interimResults = false;
+  $('mic-btn').classList.add('recording');
+  interimRec.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    voiceReplies = true;
+    sendChat(text, { voice: true });
+  };
+  interimRec.onend = () => $('mic-btn').classList.remove('recording');
+  interimRec.onerror = () => $('mic-btn').classList.remove('recording');
+  interimRec.start();
+}
+
+$('mic-btn').addEventListener('click', async () => {
+  if (liveActive) { stopGptLive(); return; }
+  if (interimRec) { try { interimRec.stop(); } catch {} interimRec = null; return; }
+  $('mic-btn').disabled = true;
+  try {
+    const res = await fetch('/api/voice/session', { method: 'POST' });
+    if (res.status === 503) { startInterimSpeech(); return; }
+    const data = await res.json();
+    const secret = data.session?.client_secret?.value;
+    if (!res.ok || !secret) throw new Error('no client secret');
+    await startGptLive(secret);
+  } catch (err) {
+    console.error('voice session failed', err);
+    voiceNote('Voice session failed to start — text chat keeps working. ' +
+              'Falling back to interim Web Speech if available.');
+    startInterimSpeech();
+  } finally {
+    $('mic-btn').disabled = false;
+  }
+});
+
+/* -------------------------------------------------------------- loop --- */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  const now = performance.now();
+  sim.fps = sim.fps * 0.95 + (1000 / Math.max(1, now - sim.lastFrameAt)) * 0.05;
+  sim.lastFrameAt = now;
+  if (twinScene) {
+    stepSim(dt, t);
+    if (sim.camMode === 'fpv' && headBody) {
+      const p = new THREE.Vector3();
+      headBody.getWorldPosition(p);
+      twinCamera.position.copy(p).y += 0.04;
+      const ahead = p.clone().add(new THREE.Vector3(
+        Math.cos(sim.heading), -0.06, -Math.sin(sim.heading)));
+      twinCamera.lookAt(ahead);
+    } else if (orbitControls) {
+      const targetGoal = new THREE.Vector3(
+        sim.pos.x, 0.8, sim.pos.z);
+      const delta = targetGoal.clone().sub(orbitControls.target)
+        .multiplyScalar(0.08);
+      orbitControls.target.add(delta);
+      twinCamera.position.add(delta);
+      orbitControls.update();
+    }
+    twinRenderer.render(twinScene, twinCamera);
+    syncDom(dt);
+  }
+  companionTick(dt, t);
+}
+
+window.addEventListener('resize', () => {
+  const wrap = $('twin-canvas');
+  if (twinRenderer && wrap.clientWidth) {
+    twinCamera.aspect = wrap.clientWidth / wrap.clientHeight;
+    twinCamera.updateProjectionMatrix();
+    twinRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  }
+  const view = $('companion-view');
+  if (cRenderer && view.clientWidth) {
+    cCamera.aspect = view.clientWidth / view.clientHeight;
+    cCamera.updateProjectionMatrix();
+    cRenderer.setSize(view.clientWidth, view.clientHeight);
+  }
+});
+
+scheduleBlink();
+buildTwin().catch(err => {
+  console.error(err);
+  logEvent('error', 'twin failed to assemble: ' + err.message);
+});
+initCompanion();
+animate();
+addMsg('asimov', 'I\'m the ASV1 operator companion. Ask me about the ' +
+  'assembly flow or the $10k plan — or say "status" for live twin state. ' +
+  'Everything here is simulated; motion is disabled.');
+logEvent('info', 'twin booted in STAND mode (simulated, no robot connected)');
+</script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASIMOV Hub · Solana Robotics</title>
+<link rel="icon" href="/brand/symbol-favicon-color.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --carbon:#090909; --graphite:#12151B; --panel:#151923; --line:#232936;
+  --silver:#DBDBDB; --lab:#F5F7FA; --dim:#9aa3b2;
+  --purple:#9945FF; --green:#14F195; --red:#ff5470; --amber:#ffb454;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carbon);color:var(--lab);
+  font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.55}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+header.brand{position:sticky;top:0;z-index:20;display:flex;align-items:center;
+  gap:12px;padding:10px 20px;background:rgba(9,9,9,.92);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header.brand img{width:30px;height:30px}
+header.brand .name{font-family:"Space Grotesk",sans-serif;font-weight:700;
+  letter-spacing:.14em;font-size:15px}
+header.brand .name span{color:var(--green)}
+header.brand nav{margin-left:auto;display:flex;gap:14px;font-size:13px}
+header.brand nav a{color:var(--silver)}
+main{max-width:1020px;margin:0 auto;padding:28px 20px 80px}
+h1{font-family:"Space Grotesk",sans-serif;font-size:30px;letter-spacing:.04em}
+h2{font-family:"Space Grotesk",sans-serif;font-size:21px;margin-top:8px}
+h3{font-size:16px;color:var(--silver)}
+.doc h2{font-size:22px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px}
+.doc h4,.doc h5,.doc h6{font-size:15px;color:var(--silver)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;
+  font-family:"IBM Plex Mono",monospace}
+th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+th{background:var(--graphite);color:var(--silver);font-weight:500}
+code{font-family:"IBM Plex Mono",monospace;background:var(--graphite);
+  padding:1px 5px;border-radius:4px;font-size:.92em}
+pre.code{background:var(--graphite);border:1px solid var(--line);
+  padding:12px 14px;border-radius:8px;overflow-x:auto;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.5}
+blockquote{border-left:3px solid var(--purple);margin:12px 0;
+  padding:4px 14px;color:var(--silver);background:rgba(153,69,255,.06)}
+hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.panel h2{margin-top:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:8px 18px;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.kv b{color:var(--dim);font-weight:400;display:block;font-size:11px;
+  text-transform:uppercase;letter-spacing:.08em}
+.simtag{display:inline-block;color:var(--amber);border:1px solid var(--amber);
+  border-radius:4px;padding:0 6px;font-size:11px;margin-left:8px;
+  font-family:"IBM Plex Mono",monospace}
+.ok{color:var(--green)} .bad{color:var(--red)}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:13px;word-break:break-all}
+#viewer{width:100%;height:440px;background:var(--graphite);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#viewer canvas{display:block}
+.note{color:var(--dim);font-size:13px}
+.safety{border-left:3px solid var(--amber);padding:6px 14px;
+  background:rgba(255,180,84,.06);color:var(--silver);font-size:13.5px}
+footer{color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);
+  margin-top:40px;padding-top:14px}
+</style>
+</head>
+<body>
+<header class="brand">
+  <img src="/brand/symbol-dark-bg.svg" alt="Solana Robotics — Claw Ring mark">
+  <div class="name">ASIMOV <span>·</span> SOLANA ROBOTICS</div>
+  <nav>
+    <a href="/">Digital twin</a>
+    <a href="#model">Model</a>
+    <a href="#state">Robot state</a>
+    <a href="#assembly">Assembly</a>
+    <a href="#plan">$10k plan</a>
+  </nav>
+</header>
+<main>
+  <h1>Asimov hub</h1>
+  <p class="note">Build documentation, model viewer and service state for the
+  ASV1 humanoid. This deployment is a <b>simulator / viewer</b>:
+  physical motion is disabled and no robot is connected.</p>
+
+  <section class="panel" id="state">
+    <h2>Robot state <span class="note">(Menlo SDK shape)</span>
+      <span class="simtag">SIMULATED</span></h2>
+    <div class="kv" id="robot-state"><div>Loading /api/status…</div></div>
+    <p class="note" style="margin-top:12px">
+      Live control requires a Menlo Manager credential
+      (<code>MENLO_MANAGER_URL</code> / <code>MENLO_CREDENTIAL</code>) and
+      stays approval-gated — unset by design in this deployment, so the link
+      fails closed. Note: the SDK is <b>not</b> an emergency stop; a real
+      build keeps a dual-channel hardware e-stop.
+    </p>
+    <div class="kv" id="wallet-state" style="margin-top:10px"></div>
+  </section>
+
+  <section id="model">
+    <h2>ASIMOV-1 model</h2>
+    <div id="viewer"></div>
+    <p class="note">Model: ASIMOV-1 sim-ready USD
+      (<code>Solizardking/asimov-1-simready-usd-bucket</code>), converted to
+      glTF. Drag to orbit, scroll to zoom. The interactive twin on the
+      <a href="/">main page</a> is assembled from the kit's MuJoCo mesh set
+      (28 STL meshes + <code>asimov.xml</code> from
+      <code>client/public/asimov/</code>).</p>
+    <h3>Joints (from the model's scene metadata)</h3>
+    <table>
+      <thead><tr><th>Joint</th><th>Axis</th><th>Lower</th><th>Upper</th>
+      <th>Connects</th></tr></thead>
+      <tbody><tr><td>CoreJoint</td><td>—</td><td>—</td><td>—</td><td>/Asimov/Core</td></tr>
+<tr><td>NeckJoint</td><td>Z</td><td>-65.0</td><td>65.0</td><td>/Asimov/Core → /Asimov/Neck</td></tr>
+<tr><td>LeftArmJoint</td><td>X</td><td>-25.0</td><td>105.0</td><td>/Asimov/Core → /Asimov/LeftArm</td></tr>
+<tr><td>LeftJawJoint</td><td>Y</td><td>-35.0</td><td>0.0</td><td>/Asimov/LeftArm → /Asimov/LeftJaw</td></tr>
+<tr><td>RightArmJoint</td><td>X</td><td>-25.0</td><td>105.0</td><td>/Asimov/Core → /Asimov/RightArm</td></tr>
+<tr><td>RightJawJoint</td><td>Y</td><td>0.0</td><td>35.0</td><td>/Asimov/RightArm → /Asimov/RightJaw</td></tr></tbody>
+    </table>
+  </section>
+
+<section class="doc" id="assembly">
+<h2>Asimov v1 · Assembly flow (Solana Robotics Kit)</h2>
+<p>Stage-by-stage assembly for the kit’s <strong>ASV1</strong> tree under <code>robotics/mechanical/ASV1/</code>, MuJoCo sim under <code>robotics/sim-model/</code>, and software bring-up (daemon, $CLAWD passport, Nemotron / SOL GPT).</p>
+<blockquote>Official Menlo manual: <a href="https://docs.menlo.ai/asimov/1">docs.menlo.ai/asimov/1</a> · Design system: <a href="../robotics/DESIGN.md"><code>robotics/DESIGN.md</code></a></blockquote>
+<blockquote>Part IDs: <code>ASV1_500_02A</code> = project · subassembly · part · method (A CNC / B SLM / C MJF / X COTS).</blockquote>
+<pre class="code ">PREP → R LEG → L LEG → WAIST → TORSO → R ARM → L ARM → HEAD
+     → ELECTRICAL → COMPUTE → SIM PARITY → COMMISSION + $CLAWD</pre>
+<hr>
+<h3>Stage map</h3>
+<table><thead><tr><th style="text-align:right">#</th><th style="text-align:center">Stage</th><th style="text-align:center">ASV1 codes</th><th style="text-align:center">Exit criteria</th></tr></thead><tbody><tr><td style="text-align:right">0</td><td style="text-align:center">Preparation &amp; safety</td><td style="text-align:center">—</td><td style="text-align:center">Tools, e-stop plan, support fixture, ESD</td></tr><tr><td style="text-align:right">1</td><td style="text-align:center">Right leg</td><td style="text-align:center"><strong>500</strong></td><td style="text-align:center">Free joint range; no cable pinch</td></tr><tr><td style="text-align:right">2</td><td style="text-align:center">Left leg</td><td style="text-align:center"><strong>600</strong></td><td style="text-align:center">Mirrors right; matched zero offsets</td></tr><tr><td style="text-align:right">3</td><td style="text-align:center">Waist / pelvis</td><td style="text-align:center"><strong>200</strong></td><td style="text-align:center">Yaw torque path clear; harness pass-through</td></tr><tr><td style="text-align:right">4</td><td style="text-align:center">Torso</td><td style="text-align:center"><strong>100</strong></td><td style="text-align:center">Battery bay, IMU, speaker mounts</td></tr><tr><td style="text-align:right">5</td><td style="text-align:center">Right arm + hand</td><td style="text-align:center"><strong>300</strong>, <strong>350</strong></td><td style="text-align:center">Gravity-comp smoke; hand free</td></tr><tr><td style="text-align:right">6</td><td style="text-align:center">Left arm + hand</td><td style="text-align:center"><strong>400</strong>, <strong>450</strong></td><td style="text-align:center">Mirrors right</td></tr><tr><td style="text-align:right">7</td><td style="text-align:center">Head</td><td style="text-align:center"><strong>700</strong></td><td style="text-align:center">Camera + mics; neck limits</td></tr><tr><td style="text-align:right">8</td><td style="text-align:center">Electrical &amp; power</td><td style="text-align:center">—</td><td style="text-align:center">Bus voltages green; e-stop cuts motors</td></tr><tr><td style="text-align:right">9</td><td style="text-align:center">Compute stack</td><td style="text-align:center">—</td><td style="text-align:center">Orin/RPi boots; daemons healthy</td></tr><tr><td style="text-align:right">10</td><td style="text-align:center">Sim bring-up</td><td style="text-align:center">—</td><td style="text-align:center"><code>asimov.xml</code> loads; joint map matches FW</td></tr><tr><td style="text-align:right">11</td><td style="text-align:center">Commission + passport</td><td style="text-align:center">—</td><td style="text-align:center">Supported tests; $CLAWD robot passport</td></tr></tbody></table>
+<p>Programmatic plan (hours + $ allocation):</p>
+<pre class="code python">from asimov import assembly_plan, inventory
+print(inventory())
+print(assembly_plan(10_000))</pre>
+<hr>
+<h3>Stage 0 — Preparation</h3>
+<h4>Tools</h4>
+<ul>
+<li>Metric hex set, torque wrench (Nm scale per BOM fasteners)</li>
+<li>Threadlocker (medium / high as BOM), loctite map from Menlo</li>
+<li>Multimeter, USB serial, logic analyzer optional</li>
+<li>3D-print bed for PA12 replacements if MJF backlog</li>
+<li>Label printer for ASV1 IDs on bags</li>
+</ul>
+<h4>Safety</h4>
+<ul>
+<li>Never free-stand untested biped without <strong>support</strong> (OpenCrane / gantry / strap).</li>
+<li>E-stop on motor bus <strong>and</strong> software kill.</li>
+<li>Eye protection for spring/preload work; glove policy for SLM edges.</li>
+<li>Fire plan for Li-ion packs.</li>
+</ul>
+<h4>Workspace</h4>
+<ul>
+<li>Level table + leg jigs; cable trays; ESD mat for boards.</li>
+<li>Inventory scan:</li>
+</ul>
+<pre class="code bash">python3 -c &quot;from robotics.catalog import scan_catalog; import json; print(json.dumps(scan_catalog().summary(), indent=2))&quot;</pre>
+<p>Current kit snapshot: <strong>132 STEP</strong>, <strong>28</strong> sim meshes, XML present.</p>
+<hr>
+<h3>Stage 1–2 — Legs (500 / 600)</h3>
+<ul>
+<li>Sort FABRICATION bags: <code>ALU_7075</code> (A), <code>SML_316L</code> (B), <code>MJF_PA12</code> (C), <code>OFF_THE_SHELF</code> (X).</li>
+<li>Build hip → knee → ankle → toe chain per Menlo coplanar actuator layout.</li>
+<li>Install absolute encoders / magnet rings; record zero positions.</li>
+<li>Route motor phases + sense lines with strain relief at every pivot.</li>
+<li>Bench test each joint: continuous rotation direction, soft limits, thermal soak 5 min @ 20% duty.</li>
+<li><strong>Checkpoint:</strong> photo + log sheet per joint; part IDs listed.</li>
+</ul>
+<blockquote>Note: CAD density may be higher on <strong>500</strong> than <strong>600</strong> in early kit drops — mirror R→L using naming + MuJoCo symmetry when L STEP is sparse.</blockquote>
+<hr>
+<h3>Stage 3–4 — Waist + torso (200 / 100)</h3>
+<ul>
+<li>Mate pelvis yaw interface; torque pattern star-order.</li>
+<li>Verify leg harness exits into torso cavity without chafe.</li>
+<li>Mount battery tray, BMS, main contactor, IMU (orientation arrow up).</li>
+<li>Speaker + optional cooling fans; keep mass CG near design CAD.</li>
+<li><strong>Checkpoint:</strong> dry-fit arms stubs; no interference at max waist yaw.</li>
+</ul>
+<hr>
+<h3>Stage 5–6 — Arms + hands (300/350, 400/450)</h3>
+<ul>
+<li>Shoulder → elbow → wrist chain; counterbalance if specified.</li>
+<li>Hand tendons / gears: cycle open-close 50× cold.</li>
+<li>Sync firmware joint IDs with MuJoCo names in <code>asimov.xml</code>.</li>
+<li><strong>Checkpoint:</strong> R/L pose mirror within 2° at mid-range.</li>
+</ul>
+<hr>
+<h3>Stage 7 — Head (700)</h3>
+<ul>
+<li>Neck yaw/pitch stack; hard stops verified before power.</li>
+<li>Camera focus + IR if night ops; mic array orientation.</li>
+<li>USB / CSI cable service loop for full neck travel.</li>
+</ul>
+<hr>
+<h3>Stage 8 — Electrical</h3>
+<ul>
+<li>Power tree: pack → BMS → contactor → 48 V bus → DC-DC → logic 5/12 V.</li>
+<li>CAN / RS485 / EtherCAT (as BOM) bus termination.</li>
+<li>E-stop dual-channel; verify motor disable <strong>without</strong> host software.</li>
+<li>Grounding scheme; shield drains one-end-only where specified.</li>
+</ul>
+<hr>
+<h3>Stage 9 — Compute</h3>
+<table><thead><tr><th style="text-align:left">Role</th><th style="text-align:left">Option A (budget)</th><th style="text-align:left">Option B (kit target)</th></tr></thead><tbody><tr><td style="text-align:left">Realtime control</td><td style="text-align:left">RPi 5 / CM5</td><td style="text-align:left">Jetson Orin Nano 8GB</td></tr><tr><td style="text-align:left">Policy / vision</td><td style="text-align:left">Cloud GPU</td><td style="text-align:left">Orin + TensorRT</td></tr><tr><td style="text-align:left">Reasoning brain</td><td style="text-align:left">Kimi API / SOL GPT</td><td style="text-align:left"><strong>Nemotron Omni NVFP4</strong> on Spark/Thor/cloud</td></tr><tr><td style="text-align:left">Chain</td><td style="text-align:left">Helius RPC</td><td style="text-align:left">Same + $CLAWD passport</td></tr></tbody></table>
+<pre class="code bash"># Nemotron env doctor (no weight download)
+python3 -m packages.nemotron doctor
+# or
+python3 -c &quot;from packages.nemotron import doctor; print(doctor().as_dict())&quot;</pre>
+<p>See <a href="./NEMOTRON_OMNI.md">NEMOTRON_OMNI.md</a> and <a href="./ORIN_NANO_SETUP.md">ORIN_NANO_SETUP.md</a>.</p>
+<hr>
+<h3>Stage 10 — Sim parity</h3>
+<pre class="code bash"># If mujoco installed:
+python3 -c &quot;import mujoco; m=mujoco.MjModel.from_xml_path(&#x27;robotics/sim-model/xmls/asimov.xml&#x27;); print(m.nq, m.nu)&quot;</pre>
+<ul>
+<li>Joint name table: firmware ↔ XML ↔ policy config.</li>
+<li>Mesh scale / inertia sanity vs CAD mass properties.</li>
+<li>Isaac GR00T / embodiment tag <code>asv1_solana_robotics</code> when training (see <code>packages/isaac_gr00t</code>).</li>
+</ul>
+<hr>
+<h3>Stage 11 — Commission + $CLAWD</h3>
+<ul>
+<li>Supported stand: slow squats, arm waves, head track.</li>
+<li>Log thermal + current; update action log credits model if using DePIN.</li>
+<li>Mint / register robot passport (see <code>packages/robot-passport</code>, <code>docs/ROBOT_PASSPORT_GENERATOR.md</code>).</li>
+<li>Optional: token-gate operator console with <code>$CLAWD</code>.</li>
+</ul>
+<p>Mint: <code>8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump</code></p>
+<hr>
+<h3>Flow diagram</h3>
+<pre class="code mermaid">flowchart TD
+  P[0 Prep + safety] --&gt; RL[1 Right leg 500]
+  RL --&gt; LL[2 Left leg 600]
+  LL --&gt; W[3 Waist 200]
+  W --&gt; T[4 Torso 100]
+  T --&gt; RA[5 Right arm 300/350]
+  RA --&gt; LA[6 Left arm 400/450]
+  LA --&gt; H[7 Head 700]
+  H --&gt; E[8 Electrical + e-stop]
+  E --&gt; C[9 Compute Orin/RPi]
+  C --&gt; S[10 MuJoCo + GR00T]
+  S --&gt; K[11 Commission + CLAWD passport]
+  C -.-&gt; N[Nemotron Omni / Kimi SOL GPT]
+  N -.-&gt; S</pre>
+<hr>
+<h3>Software hooks in this monorepo</h3>
+<table><thead><tr><th style="text-align:left">Path</th><th style="text-align:left">Role</th></tr></thead><tbody><tr><td style="text-align:left"><code>asimov/</code></td><td style="text-align:left">Hub API: <code>inventory()</code>, <code>assembly_plan()</code>, <code>doctor()</code></td></tr><tr><td style="text-align:left"><code>robotics/</code></td><td style="text-align:left">STEP + MuJoCo + part numbering</td></tr><tr><td style="text-align:left"><code>packages/nemotron/</code></td><td style="text-align:left">Model doctor / gated HF load / vLLM command</td></tr><tr><td style="text-align:left"><code>packages/isaac_gr00t/</code></td><td style="text-align:left">GR00T embodiment discovery</td></tr><tr><td style="text-align:left"><code>packages/moonshot/</code></td><td style="text-align:left">Kimi trading + vision API</td></tr><tr><td style="text-align:left"><code>apps/robot-daemon/</code></td><td style="text-align:left">Runtime daemon skeleton</td></tr><tr><td style="text-align:left"><code>client/public/asimov/</code></td><td style="text-align:left">Browser meshes</td></tr><tr><td style="text-align:left"><code>docs/PLAN_10K_HARDWARE.md</code></td><td style="text-align:left">Budget plan</td></tr></tbody></table>
+<hr>
+<h3>Time estimate</h3>
+<table><thead><tr><th style="text-align:left">Path</th><th style="text-align:right">Hours</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">Experienced builder, full kit</td><td style="text-align:right">50–100</td><td style="text-align:left">Menlo published range</td></tr><tr><td style="text-align:left">Kit $10k partial (legs+torso+compute)</td><td style="text-align:right">30–60</td><td style="text-align:left">Phase-1 of 10k plan</td></tr><tr><td style="text-align:left">Sim-only bring-up</td><td style="text-align:right">4–12</td><td style="text-align:left">No metal</td></tr></tbody></table>
+<p>Always re-check torque tables and firmware versions from the latest Menlo release notes before first powered step.</p>
+</section>
+<section class="doc" id="plan">
+<h2>Plan of action · $10,000 + hardware integration</h2>
+<p>How to ship a <strong>usable Asimov / ASV1 stack</strong> under a <strong>$10,000</strong> cash cap inside Solana Robotics Kit: mechanical, compute, model inference, and on-chain identity ($CLAWD).</p>
+<p>Full retail DIY humanoid targets are often <strong>~$15k+</strong> (Menlo Asimov goal). <strong>$10k is a phased build</strong>, not a guaranteed complete factory biped.</p>
+<hr>
+<h3>North-star outcomes (90 days)</h3>
+<ul>
+<li><strong>Supported</strong> biped (or half-body) that moves under host control with e-stop.</li>
+<li><strong>MuJoCo</strong> <code>asimov.xml</code> parity + joint map for policies.</li>
+<li><strong>Brain path:</strong> Nemotron 3 Nano Omni (edge NVFP4 <strong>or</strong> cloud) + kit SOL GPT / Kimi for tooling.</li>
+<li><strong>Identity:</strong> robot passport + $CLAWD-gated operator console.</li>
+<li><strong>Documented</strong> assembly stages (see <a href="./ASIMOV_ASSEMBLY_FLOW.md">ASIMOV_ASSEMBLY_FLOW.md</a>).</li>
+</ul>
+<hr>
+<h3>Budget split (recommended)</h3>
+<table><thead><tr><th style="text-align:left">Bucket</th><th style="text-align:right">USD</th><th style="text-align:right">%</th><th style="text-align:center">What you buy</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Mechanical core</strong> (legs + waist + partial torso)</td><td style="text-align:right">4,200</td><td style="text-align:right">42%</td><td style="text-align:center">CNC Al 7075 critical load parts, MJF PA12 covers, COTS fasteners/bearings, actuators for legs first</td></tr><tr><td style="text-align:left"><strong>Actuators / drivers</strong> (priority joints)</td><td style="text-align:right">2,400</td><td style="text-align:right">24%</td><td style="text-align:center">Hip/knee/ankle + waist; defer wrist/hand DOF if short</td></tr><tr><td style="text-align:left"><strong>Compute + sensors</strong></td><td style="text-align:right">1,600</td><td style="text-align:right">16%</td><td style="text-align:center">Jetson Orin Nano 8GB <strong>or</strong> strong x86 + webcam/IMU; mics; SSD</td></tr><tr><td style="text-align:left"><strong>Electrical / safety</strong></td><td style="text-align:right">700</td><td style="text-align:right">7%</td><td style="text-align:center">Pack + BMS, contactor, e-stop, wiring, PSU for bench</td></tr><tr><td style="text-align:left"><strong>Cloud / model inference</strong></td><td style="text-align:right">600</td><td style="text-align:right">6%</td><td style="text-align:center">H100/L40S rental hours for Nemotron BF16/FP8 <strong>or</strong> NVFP4 box time; HF bandwidth</td></tr><tr><td style="text-align:left"><strong>Tools / fixtures / consumables</strong></td><td style="text-align:right">300</td><td style="text-align:right">3%</td><td style="text-align:center">Torque tools, loctite, labels, print filament</td></tr><tr><td style="text-align:left"><strong>Contingency</strong></td><td style="text-align:right">200</td><td style="text-align:right">2%</td><td style="text-align:center">Broken MJF reprints, extra COTS</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:right"><strong>10,000</strong></td><td style="text-align:right">100%</td><td style="text-align:center"></td></tr></tbody></table>
+<p>Generate a stage-level allocation from code:</p>
+<pre class="code python">from asimov import assembly_plan
+import json
+print(json.dumps(assembly_plan(10_000), indent=2))</pre>
+<hr>
+<h3>Phased plan of action</h3>
+<h4>Phase A — Weeks 1–2 · Foundations ($1.0k–1.5k)</h4>
+<table><thead><tr><th style="text-align:left">Action</th><th style="text-align:left">Owner stack</th><th style="text-align:left">Done when</th></tr></thead><tbody><tr><td style="text-align:left">Freeze BOM revision + ASV1 part scan</td><td style="text-align:left"><code>robotics.catalog</code></td><td style="text-align:left">Inventory JSON archived</td></tr><tr><td style="text-align:left">Buy tools, e-stop, bench PSU, labels</td><td style="text-align:left">Stage 0</td><td style="text-align:left">Safety checklist signed</td></tr><tr><td style="text-align:left">Clone hub + sim smoke</td><td style="text-align:left"><code>asimov</code>, MuJoCo</td><td style="text-align:left">XML loads</td></tr><tr><td style="text-align:left">Nemotron <strong>doctor only</strong> (no 62GB DL yet)</td><td style="text-align:left"><code>packages.nemotron</code></td><td style="text-align:left"><code>doctor().ok</code></td></tr><tr><td style="text-align:left">Moonshot / SOL GPT key for desk tools</td><td style="text-align:left"><code>packages.moonshot</code></td><td style="text-align:left"><code>/health</code> moonshot.configured</td></tr></tbody></table>
+<h4>Phase B — Weeks 3–6 · Legs + compute ($5.5k–6.5k)</h4>
+<table><thead><tr><th style="text-align:left">Action</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">Order <strong>500/600</strong> load path A/B parts + leg actuators</td><td style="text-align:left">Highest spend; do not cheap out on hip</td></tr><tr><td style="text-align:left">Fabricate / print C covers</td><td style="text-align:left">MJF service or local PA12</td></tr><tr><td style="text-align:left">Assemble R then L leg (stages 1–2)</td><td style="text-align:left">Bench joint tests logged</td></tr><tr><td style="text-align:left">Orin Nano (or RPi5) image + robot-daemon</td><td style="text-align:left">Network, SSH, CUDA if Orin</td></tr><tr><td style="text-align:left">Start <strong>NVFP4</strong> Nemotron on cloud GPU if no local 32GB+</td><td style="text-align:left">Avoid BF16 on laptop</td></tr></tbody></table>
+<h4>Phase C — Weeks 7–10 · Torso, waist, one arm ($2.0k–2.5k)</h4>
+<table><thead><tr><th style="text-align:left">Action</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">Waist + torso structure (200/100)</td><td style="text-align:left">Battery bay + IMU</td></tr><tr><td style="text-align:left"><strong>One</strong> full arm (prefer R 300/350)</td><td style="text-align:left">Second arm = phase D</td></tr><tr><td style="text-align:left">Electrical tree + e-stop dual channel</td><td style="text-align:left">Must pass before free motion</td></tr><tr><td style="text-align:left">Sim joint map = firmware map</td><td style="text-align:left">Policy can train offline</td></tr></tbody></table>
+<h4>Phase D — Weeks 11–13 · Brain + commission ($0.5k–1.0k)</h4>
+<table><thead><tr><th style="text-align:left">Action</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">Head sensors if budget remains</td><td style="text-align:left">Else use fixed webcam on torso</td></tr><tr><td style="text-align:left">Nemotron vision tests: assembly photos, chart OCR, mic ASR</td><td style="text-align:left">Omni modalities</td></tr><tr><td style="text-align:left">Supported stand motion profile</td><td style="text-align:left">No free bipedal until ready</td></tr><tr><td style="text-align:left">$CLAWD passport + docs publish</td><td style="text-align:left">Operator console gate</td></tr></tbody></table>
+<hr>
+<h3>Hardware integration architecture</h3>
+<pre class="code ">┌─────────────────────────────────────────────────────────────────┐
+│                     OPERATOR / SOL GPT / KIMI                     │
+│              (research, prepare_*, vision, chat)                  │
+└────────────────────────────┬────────────────────────────────────┘
+                             │ HTTPS / tRPC
+┌────────────────────────────▼────────────────────────────────────┐
+│  Kit API (Render / local) · $CLAWD gate · Helius · health       │
+└─────────────┬───────────────────────────────┬───────────────────┘
+              │                               │
+     ┌────────▼────────┐             ┌────────▼────────┐
+     │ Nemotron Omni   │             │ Robot daemon    │
+     │ vLLM / NIM      │             │ apps/robot-daemon│
+     │ NVFP4 preferred │             │ joint + e-stop  │
+     └────────┬────────┘             └────────┬────────┘
+              │ vision/audio                   │ CAN/USB/eth
+              │                        ┌───────▼────────┐
+              └───────────────────────►│ ASV1 hardware  │
+                                       │ legs/torso/arm │
+                                       └───────┬────────┘
+                                               │
+                                       ┌───────▼────────┐
+                                       │ MuJoCo twin    │
+                                       │ asimov.xml     │
+                                       └────────────────┘</pre>
+<h4>Integration checklist</h4>
+<ul>
+<li>[ ] Power: contactor + e-stop kill motors without host  </li>
+<li>[ ] Time sync: daemon NTP; log stamps for DePIN action logs  </li>
+<li>[ ] Joint calibration file checked into private ops repo (not public keys)  </li>
+<li>[ ] Camera path → Nemotron / Kimi vision for “what am I looking at?”  </li>
+<li>[ ] Sim: same URDF/MJCF names as firmware  </li>
+<li>[ ] Network: robot VLAN; no open motor API to WAN  </li>
+<li>[ ] Secrets: <code>.env</code> only; never commit <code>MOONSHOT_API_KEY</code> / wallet keys  </li>
+</ul>
+<hr>
+<h3>Nemotron under $10k (practical)</h3>
+<table><thead><tr><th style="text-align:left">Precision</th><th style="text-align:right">Disk</th><th style="text-align:left">GPU</th><th style="text-align:left">Kit recommendation</th></tr></thead><tbody><tr><td style="text-align:left"><strong>BF16</strong></td><td style="text-align:right">~62 GB</td><td style="text-align:left">H100 80GB class</td><td style="text-align:left"><strong>Cloud rental only</strong> under this budget</td></tr><tr><td style="text-align:left"><strong>FP8</strong></td><td style="text-align:right">~33 GB</td><td style="text-align:left">L40S 48GB</td><td style="text-align:left">Cloud or workstation loaner</td></tr><tr><td style="text-align:left"><strong>NVFP4</strong></td><td style="text-align:right">~21 GB</td><td style="text-align:left">RTX 5090 / Thor / Spark</td><td style="text-align:left"><strong>Best on-prem target</strong></td></tr></tbody></table>
+<pre class="code bash"># Prefer NVFP4 for testing
+export NEMOTRON_PRECISION=nvfp4
+export NEMOTRON_ALLOW_LOAD=0   # keep gated until GPU ready
+python3 -c &quot;from packages.nemotron import doctor, vllm_serve_command; print(doctor().as_dict()); print(&#x27; &#x27;.join(vllm_serve_command(&#x27;nvfp4&#x27;)))&quot;</pre>
+<p>Do <strong>not</strong> run on a Mac CPU for real weights. Use:</p>
+<pre class="code python"># ONLY on a machine with enough VRAM + disk, after explicit opt-in:
+# export NEMOTRON_ALLOW_LOAD=1
+from packages.nemotron import load_model
+model = load_model()  # wraps AutoModel.from_pretrained(..., trust_remote_code=True, device_map=&quot;auto&quot;)</pre>
+<hr>
+<h3>What $10k deliberately <strong>defers</strong></h3>
+<ul>
+<li>Full dual-arm fine manipulation + complete hand BOM  </li>
+<li>Free unsupported outdoor walking  </li>
+<li>On-prem H100 purchase  </li>
+<li>Full SLM 316L re-manufacture of every B-class part (use MJF substitutes where safe)  </li>
+<li>Production mold tooling  </li>
+</ul>
+<p>Phase-2 (+$5k) typically finishes second arm, head suite, and more actuator spares toward Menlo’s ~$15k complete-kit narrative.</p>
+<hr>
+<h3>Success metrics</h3>
+<table><thead><tr><th style="text-align:left">Metric</th><th style="text-align:left">Target</th></tr></thead><tbody><tr><td style="text-align:left">Assembly stages closed</td><td style="text-align:left">≥ 0–4 + 8–10 under budget</td></tr><tr><td style="text-align:left">E-stop latency</td><td style="text-align:left">&lt; 50 ms hardware path</td></tr><tr><td style="text-align:left">Sim load</td><td style="text-align:left"><code>asimov.xml</code> OK</td></tr><tr><td style="text-align:left">Model doctor</td><td style="text-align:left"><code>packages.nemotron.doctor</code> green tooling</td></tr><tr><td style="text-align:left">On-chain</td><td style="text-align:left">Passport TX confirmed; mint documented</td></tr><tr><td style="text-align:left">Spend</td><td style="text-align:left">≤ $10,000 tracked spreadsheet</td></tr></tbody></table>
+<hr>
+<h3>Commands cheatsheet</h3>
+<pre class="code bash"># Inventory
+python3 -c &quot;from asimov import inventory, assembly_plan, doctor; import json; print(json.dumps(doctor(), indent=2))&quot;
+
+# Nemotron
+python3 -c &quot;from packages.nemotron import doctor; print(doctor().as_dict())&quot;
+
+# Catalog
+python3 -c &quot;from robotics.catalog import scan_catalog; print(scan_catalog().summary())&quot;</pre>
+<hr>
+<h3>References</h3>
+<ul>
+<li><a href="./ASIMOV_ASSEMBLY_FLOW.md">ASIMOV_ASSEMBLY_FLOW.md</a>  </li>
+<li><a href="./NEMOTRON_OMNI.md">NEMOTRON_OMNI.md</a>  </li>
+<li><a href="./ORIN_NANO_SETUP.md">ORIN_NANO_SETUP.md</a>  </li>
+<li><a href="./GR00T_INTEGRATION.md">GR00T_INTEGRATION.md</a>  </li>
+<li><a href="./SOL_GPT.md">SOL_GPT.md</a>  </li>
+<li>Menlo Asimov 1: https://docs.menlo.ai/asimov/1  </li>
+<li>HF Nemotron Omni BF16: https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16  </li>
+</ul>
+</section>
+<section class="doc" id="integration">
+<h2>Asimov / Menlo direct integration</h2>
+<p>Solana Robotics Kit drives <strong>Asimov</strong> robots through the Menlo platform using</p>
+<p><code>ASIMOV_API_KEY</code> (kit alias for Menlo’s <code>MENLO_API_KEY</code>).</p>
+<h3>Working documentation (avoid 404 shells)</h3>
+<p>Menlo docs sometimes return a Next.js <strong>404</strong> HTML shell for deep or renamed</p>
+<p>paths (<code>title: 404: This page could not be found</code>, canonical <code>docs.menlo.ai</code>).</p>
+<p><strong>Do not paste that HTML into the agent</strong> — use the kit mirror instead:</p>
+<p>→ <strong><a href="./MENLO_DOCS_MIRROR.md">MENLO_DOCS_MIRROR.md</a></strong> (full map + kit-local substitutes)</p>
+<table><thead><tr><th style="text-align:left">Topic</th><th style="text-align:left">URL</th></tr></thead><tbody><tr><td style="text-align:left">Docs home</td><td style="text-align:left">https://docs.menlo.ai/</td></tr><tr><td style="text-align:left">Asimov product / DIY kit</td><td style="text-align:left">https://asimov.inc · https://asimov.inc/diy-kit</td></tr><tr><td style="text-align:left">Asimov 1 overview</td><td style="text-align:left">https://docs.menlo.ai/asimov/1</td></tr><tr><td style="text-align:left">Assembly preparations</td><td style="text-align:left">https://docs.menlo.ai/asimov/1/assembly-preparations</td></tr><tr><td style="text-align:left">Assembly steps</td><td style="text-align:left">https://docs.menlo.ai/asimov/1/assembly-steps</td></tr><tr><td style="text-align:left">Manual journey</td><td style="text-align:left">https://docs.menlo.ai/asimov/1/overview/manual-journey</td></tr><tr><td style="text-align:left">Asimov API</td><td style="text-align:left">https://docs.menlo.ai/asimov/1/api</td></tr><tr><td style="text-align:left">Robot control</td><td style="text-align:left">https://docs.menlo.ai/asimov/1/api/robot-control</td></tr><tr><td style="text-align:left">Asimov OS</td><td style="text-align:left">https://docs.menlo.ai/asimov-os</td></tr><tr><td style="text-align:left">Platform intro</td><td style="text-align:left">https://docs.menlo.ai/platform/get-started/introduction</td></tr><tr><td style="text-align:left">Platform concepts</td><td style="text-align:left">https://docs.menlo.ai/platform/get-started/concepts</td></tr><tr><td style="text-align:left"><strong>Python SDK</strong></td><td style="text-align:left">https://docs.menlo.ai/platform/reference/python-sdk</td></tr><tr><td style="text-align:left">Digital Asimov</td><td style="text-align:left">https://docs.menlo.ai/asimov/digital-asimov/quickstart</td></tr><tr><td style="text-align:left">CAD GitHub</td><td style="text-align:left">https://github.com/asimovinc/asimov-1</td></tr><tr><td style="text-align:left">PyPI</td><td style="text-align:left">https://pypi.org/project/menlo-robot-sdk/</td></tr><tr><td style="text-align:left">Console / API keys</td><td style="text-align:left">https://platform.menlo.ai · https://console.menlo.ai</td></tr><tr><td style="text-align:left">Viewer</td><td style="text-align:left">https://sim.menlo.ai</td></tr><tr><td style="text-align:left"><strong>Kit assembly (offline)</strong></td><td style="text-align:left"><a href="./ASIMOV_ASSEMBLY_FLOW.md">ASIMOV_ASSEMBLY_FLOW.md</a></td></tr><tr><td style="text-align:left"><strong>Solana OCASV1 DIY</strong></td><td style="text-align:left"><a href="./SOLANA_DIY_MANUFACTURING.md">SOLANA_DIY_MANUFACTURING.md</a></td></tr></tbody></table>
+<p>Print the same list from the CLI:</p>
+<pre class="code bash">python examples/asimov_drive.py --docs
+python3 -c &quot;from packages.asimov.docs_links import full_docs_index_markdown; print(full_docs_index_markdown())&quot;</pre>
+<h3>Install</h3>
+<pre class="code bash">pip install &quot;menlo-robot-sdk[livekit]&quot; python-dotenv httpx fastapi uvicorn
+# or from repo root:
+pip install -e &quot;.[asimov]&quot;</pre>
+<h3>Environment</h3>
+<pre class="code bash"># Required — sk_live_… from Menlo console (Settings → API keys)
+ASIMOV_API_KEY=sk_live_...
+# Official SDK name also accepted:
+# MENLO_API_KEY=sk_live_...
+
+# RCS (control plane) — api.menlo.ai is the working edge for sk_live_ keys:
+MENLO_RCS_URL=https://api.menlo.ai/rcs
+
+# Optional
+ASIMOV_ROBOT_NAME=Solana-Asimov
+ASIMOV_ROBOT_MODEL=asimov-v0
+ASIMOV_ROBOT_ID=              # reuse existing robot
+ASIMOV_RUNTIME=simplesim      # or physical
+ASIMOV_VIEWER_URL=https://sim.menlo.ai
+
+# Multi-node hardware fabric
+HARDWARE_ENABLED=false
+ORIN_HOST=orin-nano.local
+ORIN_PORT=9101
+RPI_HOST=raspberrypi.local
+RPI_PORT=9102
+TOPION_HOST=topion.local
+TOPION_PORT=9103
+TOPION_ROLE=expansion         # expansion | teleop | motor_driver | radxa_cm5</pre>
+<p><code>packages/asimov</code> maps <code>ASIMOV_API_KEY</code> → <code>MENLO_API_KEY</code> for the upstream SDK.</p>
+<h3>Hardware fabric (Orin + Pi + Topion)</h3>
+<pre class="code ">Control plane (this kit / Menlo RCS)
+        │
+        ├── NVIDIA Jetson Orin Nano  :9101  → motors / policy / CAN
+        ├── Raspberry Pi             :9102  → cameras, IMU, GPIO
+        └── Topion                   :9103  → expansion / teleop / driver</pre>
+<p>Stock Asimov ships with <strong>Raspberry Pi 5 (media/network) + Radxa CM5 (motion)</strong>.</p>
+<p>This kit adds <strong>Orin Nano as the primary motor/AI host</strong> and a <strong>Topion</strong></p>
+<p>third node (set <code>TOPION_ROLE=radxa_cm5</code> if Topion stands in for the Radxa slot).</p>
+<h4>Edge agents on each board</h4>
+<pre class="code bash"># Orin Nano
+python -m packages.asimov.edge_agent orin --port 9101
+
+# Raspberry Pi
+python -m packages.asimov.edge_agent rpi --port 9102
+
+# Topion
+python -m packages.asimov.edge_agent topion --port 9103</pre>
+<p>Probe:</p>
+<pre class="code bash">HARDWARE_ENABLED=true python examples/asimov_drive.py --probe-hardware</pre>
+<h3>Quick drive (SimpleSim)</h3>
+<pre class="code bash">export ASIMOV_API_KEY=sk_live_...
+export MENLO_RCS_URL=https://platform-auth.menlo.ai/rcs
+
+python examples/asimov_drive.py
+# → prints a sim.menlo.ai/?key=… link — open in Chrome (one tab)
+# → sends set_velocity after a short wait</pre>
+<pre class="code python">import asyncio
+from packages.asimov import AsimovClient
+
+async def main():
+    async with AsimovClient() as client:
+        session = await client.connect_robot()
+        print(session.viewer_url)  # open in Chrome
+        await asyncio.sleep(8)
+        await session.set_velocity(vx=0.2, duration_s=1.0)
+        await session.stop()
+        await session.disconnect()
+
+asyncio.run(main())</pre>
+<h3>Physical robot notes</h3>
+<ul>
+<li><code>ASIMOV_RUNTIME=physical</code></li>
+<li>Skills differ: physical <code>set_velocity</code> uses <code>{vx, vy, vyaw}</code> with <strong>no</strong></li>
+</ul>
+<p><code>duration_s</code> — velocity <strong>holds until <code>stop</code></strong>.</p>
+<ul>
+<li>Upper body: <code>set_upper_body</code> with 5 joints per arm (radians). Trajectory</li>
+</ul>
+<p>sessions need ~10 Hz refresh (200 ms firmware timeout).</p>
+<ul>
+<li>Always terminate motion; do not rely on SimpleSim’s duration behavior.</li>
+</ul>
+<p>See https://docs.menlo.ai/platform/reference/python-sdk and</p>
+<p>https://docs.menlo.ai/asimov/1/api/robot-control .</p>
+<h3>Package layout</h3>
+<pre class="code ">packages/asimov/
+  __init__.py
+  config.py       # ASIMOV_API_KEY + hardware env
+  client.py       # AsimovClient / AsimovSession (menlo-robot-sdk)
+  hardware.py     # Orin + RPi + Topion fabric + edge HTTP API
+  edge_agent.py   # CLI for board agents
+  docs_links.py   # working Menlo URLs (no 404 shells)</pre>
+<h3>Safety</h3>
+<ul>
+<li>Software <code>stop</code> / e-stop is not a substitute for the hardware E-stop.</li>
+<li>Never commit <code>.env</code> or keypairs. Keys are redacted in <code>config.redact()</code>.</li>
+</ul>
+</section>
+<section class="doc" id="nemotron">
+<h2>Nemotron 3 Nano Omni · kit testing setup</h2>
+<p><strong>Model:</strong> <a href="https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"><code>nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16</code></a></p>
+<p>Multimodal (video · audio · image · text → text) Mamba2–Transformer hybrid <strong>MoE ~31B total / ~3B active</strong>, 256k context, reasoning + tool calling.</p>
+<p>Kit package: <code>packages/nemotron/</code></p>
+<p>Robot integration: assembly vision, mic ASR, document/BOM OCR, GUI agents for ops.</p>
+<hr>
+<h3>Hardware reality check</h3>
+<table><thead><tr><th style="text-align:left">Precision</th><th style="text-align:right">Weights</th><th style="text-align:left">Minimum GPU (NVIDIA guide)</th></tr></thead><tbody><tr><td style="text-align:left">BF16</td><td style="text-align:right">~62 GB</td><td style="text-align:left">1× H100 80GB</td></tr><tr><td style="text-align:left">FP8</td><td style="text-align:right">~33 GB</td><td style="text-align:left">1× L40S 48GB</td></tr><tr><td style="text-align:left">NVFP4</td><td style="text-align:right">~21 GB</td><td style="text-align:left">RTX 5090 / Jetson Thor / DGX Spark</td></tr></tbody></table>
+<p><strong>Mac / CPU-only:</strong> use <code>doctor()</code> only; do not set <code>NEMOTRON_ALLOW_LOAD=1</code>.</p>
+<hr>
+<h3>Quick start (safe)</h3>
+<pre class="code bash"># From monorepo root — no download
+export NEMOTRON_PRECISION=nvfp4   # recommended for kit testing
+python3 -c &quot;from packages.nemotron import doctor; import json; print(json.dumps(doctor().as_dict(), indent=2))&quot;
+
+# Print vLLM serve command
+python3 -c &quot;from packages.nemotron import vllm_serve_command; print(&#x27; &#x27;.join(vllm_serve_command(&#x27;nvfp4&#x27;)))&quot;</pre>
+<p>Script:</p>
+<pre class="code bash">bash scripts/setup_nemotron_omni.sh doctor
+bash scripts/setup_nemotron_omni.sh serve-cmd</pre>
+<hr>
+<h3>Transformers load (gated)</h3>
+<p>User snippet (only on a qualified GPU box):</p>
+<pre class="code python">import os
+os.environ[&quot;NEMOTRON_ALLOW_LOAD&quot;] = &quot;1&quot;  # required by kit safety gate
+os.environ[&quot;NEMOTRON_PRECISION&quot;] = &quot;bf16&quot;  # or nvfp4 / fp8 via model id
+
+from packages.nemotron import load_model
+model = load_model()  # AutoModel.from_pretrained(..., trust_remote_code=True, device_map=&quot;auto&quot;)</pre>
+<p>Equivalent raw HF:</p>
+<pre class="code python">from transformers import AutoModel
+model = AutoModel.from_pretrained(
+    &quot;nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16&quot;,
+    trust_remote_code=True,
+    device_map=&quot;auto&quot;,
+)</pre>
+<hr>
+<h3>Recommended: vLLM serve</h3>
+<p>Requires <strong>vLLM ≥ 0.20.0</strong>. Example NVFP4:</p>
+<pre class="code bash">vllm serve nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-NVFP4 \
+  --host 0.0.0.0 --port 8000 \
+  --max-model-len 32768 \
+  --tensor-parallel-size 1 \
+  --trust-remote-code \
+  --video-pruning-rate 0.5 \
+  --reasoning-parser nemotron_v3 \
+  --enable-auto-tool-choice \
+  --tool-call-parser qwen3_coder \
+  --kv-cache-dtype fp8 \
+  --allowed-local-media-path / \
+  --media-io-kwargs &#x27;{&quot;video&quot;: {&quot;fps&quot;: 2, &quot;num_frames&quot;: 128}}&#x27;</pre>
+<p>Client:</p>
+<pre class="code python">from packages.nemotron import NemotronOmniClient
+c = NemotronOmniClient(base_url=&quot;http://127.0.0.1:8000/v1&quot;)
+print(c.health())
+print(c.chat(&quot;List ASV1 subassembly codes for legs and head.&quot;))</pre>
+<hr>
+<h3>Env</h3>
+<pre class="code bash">NEMOTRON_PRECISION=nvfp4          # bf16 | fp8 | nvfp4
+NEMOTRON_MODEL_ID=                # optional full HF id override
+NEMOTRON_ALLOW_LOAD=0             # 1 only when ready to pull weights
+NEMOTRON_BASE_URL=http://127.0.0.1:8000/v1
+HF_TOKEN=                         # optional hf auth</pre>
+<hr>
+<h3>Asimov use cases</h3>
+<table><thead><tr><th style="text-align:left">Use</th><th style="text-align:left">Input</th><th style="text-align:left">Why Omni</th></tr></thead><tbody><tr><td style="text-align:left">Assembly QC</td><td style="text-align:left">Photo of leg subassembly</td><td style="text-align:left">Visual checklist vs BOM</td></tr><tr><td style="text-align:left">Manual / STEP notes</td><td style="text-align:left">Scanned page images</td><td style="text-align:left">Doc intelligence</td></tr><tr><td style="text-align:left">Operator mic</td><td style="text-align:left">wav/mp3</td><td style="text-align:left">ASR → joint commands (after safety layer)</td></tr><tr><td style="text-align:left">Teleop video</td><td style="text-align:left">short mp4</td><td style="text-align:left">Scene summary for remote ops</td></tr><tr><td style="text-align:left">Trading desk charts</td><td style="text-align:left">png</td><td style="text-align:left">Same stack as SOL GPT vision path</td></tr></tbody></table>
+<p>Always keep <strong>motor enable</strong> behind e-stop + explicit confirm — model output is never a direct torque command without a safety supervisor.</p>
+<hr>
+<h3>Related</h3>
+<ul>
+<li><a href="./PLAN_10K_HARDWARE.md">PLAN_10K_HARDWARE.md</a> — where inference budget fits  </li>
+<li><a href="./ASIMOV_ASSEMBLY_FLOW.md">ASIMOV_ASSEMBLY_FLOW.md</a>  </li>
+<li><a href="./NVIDIA_NIM_INTEGRATION.md">NVIDIA_NIM_INTEGRATION.md</a>  </li>
+<li>HF blog: https://huggingface.co/blog/nvidia/nemotron-3-nano-omni-multimodal-intelligence  </li>
+</ul>
+</section>
+
+  <footer>
+    Solana Robotics · ASIMOV-1 (ASV1) · Simulator/viewer mode — physical
+    motion disabled. Companion face/voice and the digital twin live on the
+    <a href="/">main page</a>.
+  </footer>
+</main>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.177.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.177.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const el = document.getElementById('viewer');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x12151B);
+const camera = new THREE.PerspectiveCamera(45, el.clientWidth / el.clientHeight, 0.01, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(el.clientWidth, el.clientHeight);
+el.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(2, 3, 2); scene.add(key);
+const rim = new THREE.DirectionalLight(0x14F195, 0.8);
+rim.position.set(-2, 1, -2); scene.add(rim);
+const grid = new THREE.GridHelper(4, 20, 0x9945FF, 0x232936);
+scene.add(grid);
+const controls = new OrbitControls(camera, renderer.domElement);
+new GLTFLoader().load('/model/ASIMOV-1.glb', (gltf) => {
+  const obj = gltf.scene;
+  scene.add(obj);
+  const box = new THREE.Box3().setFromObject(obj);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3()).length();
+  controls.target.copy(center);
+  camera.position.set(center.x + size * 0.7, center.y + size * 0.35, center.z + size * 0.9);
+  camera.lookAt(center);
+}, undefined, (err) => {
+  el.innerHTML = '<p style="padding:16px">Model failed to load.</p>';
+  console.error(err);
+});
+(function tick(){
+  requestAnimationFrame(tick);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+window.addEventListener('resize', () => {
+  camera.aspect = el.clientWidth / el.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(el.clientWidth, el.clientHeight);
+});
+</script>
+<script>
+function kv(label, value){ return `<div><b>${label}</b>${value}</div>`; }
+fetch('/api/status').then(r => r.json()).then(s => {
+  const r = s.robot || {};
+  const hj = r.hottest_joint || {};
+  document.getElementById('robot-state').innerHTML = [
+    kv('Link', r.link + (r.configured ? ' · configured' : ' · NOT CONFIGURED')),
+    kv('Mode', r.mode + ' (sim)'),
+    kv('Armed', String(r.armed)),
+    kv('Faulted', String(r.faulted)),
+    kv('Battery', (r.battery_pct ?? '—') + ' % (simulated)'),
+    kv('Hottest joint', `${hj.name ?? '—'} · ${hj.temp_c ?? '—'} °C (simulated)`),
+    kv('State age', (r.state_age_s ?? '—') + ' s (simulated)'),
+    kv('Alerts', (r.alerts && r.alerts.length) ? r.alerts.join(', ') : 'none'),
+    kv('Motion', s.motion),
+    kv('Voice', `${s.voice.provider} ${s.voice.model} · ` +
+       (s.voice.configured ? '<span class="ok">configured</span>'
+                           : '<span class="bad">not configured</span>')),
+  ].join('');
+  const w = s.wallet;
+  document.getElementById('wallet-state').innerHTML = w
+    ? kv('Asimov wallet (display only)',
+         `<span class="mono">${w.address}</span><br>` +
+         (w.balance_sol == null ? 'balance unavailable'
+                                : w.balance_sol + ' SOL'))
+    : kv('Asimov wallet', 'wallet not configured');
+}).catch(() => {
+  document.getElementById('robot-state').innerHTML =
+    '<div class="bad">/api/status unreachable</div>';
+});
+</script>
+</body>
+</html>

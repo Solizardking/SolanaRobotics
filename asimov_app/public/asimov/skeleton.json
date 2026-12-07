@@ -1,0 +1,1959 @@
+{
+ "model": "Asimov",
+ "source": "client/public/asimov/asimov.xml (MuJoCo)",
+ "meshFiles": {
+  "pelvis.STL": "IMU_ORIGIN.STL",
+  "right_hip_pitch_link.STL": "RIGHT_HIP_PITCH.STL",
+  "right_hip_roll_link.STL": "RIGHT_HIP_ROLL.STL",
+  "right_hip_yaw_link.STL": "RIGHT_HIP_YAW.STL",
+  "right_knee_link.STL": "RIGHT_KNEE.STL",
+  "right_ankle_pitch_link.STL": "RIGHT_ANKLE_A.STL",
+  "right_ankle_roll_link.STL": "RIGHT_ANKLE_B.STL",
+  "right_toe_link.STL": "RIGHT_TOE.STL",
+  "left_hip_pitch_link.STL": "LEFT_HIP_PITCH.STL",
+  "left_hip_roll_link.STL": "LEFT_HIP_ROLL.STL",
+  "left_hip_yaw_link.STL": "LEFT_HIP_YAW.STL",
+  "left_knee_link.STL": "LEFT_KNEE.STL",
+  "left_ankle_pitch_link.STL": "LEFT_ANKLE_A.STL",
+  "left_ankle_roll_link.STL": "LEFT_ANKLE_B.STL",
+  "left_toe_link.STL": "LEFT_TOE.STL",
+  "waist_yaw_link.STL": "WAIST_YAW.STL",
+  "neck_yaw_link.STL": "NECK_YAW.STL",
+  "neck_pitch_link.STL": "NECK_PITCH.STL",
+  "right_shoulder_pitch_link.STL": "RIGHT_SHOULDER_PITCH.STL",
+  "right_shoulder_roll_link.STL": "RIGHT_SHOULDER_ROLL.STL",
+  "right_shoulder_yaw_link.STL": "RIGHT_SHOULDER_YAW.STL",
+  "right_elbow_link.STL": "RIGHT_ELBOW.STL",
+  "right_wrist_yaw_link.STL": "RIGHT_WRIST_YAW.STL",
+  "left_shoulder_pitch_link.STL": "LEFT_SHOULDER_PITCH.STL",
+  "left_shoulder_roll_link.STL": "LEFT_SHOULDER_ROLL.STL",
+  "left_shoulder_yaw_link.STL": "LEFT_SHOULDER_YAW.STL",
+  "left_elbow_link.STL": "LEFT_ELBOW.STL",
+  "left_wrist_yaw_link.STL": "LEFT_WRIST_YAW.STL"
+ },
+ "roots": [
+  {
+   "name": "pelvis_link",
+   "pos": [
+    0.0,
+    0.0,
+    0.63
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "joints": [
+    {
+     "name": "floating_base",
+     "type": "free",
+     "axis": null,
+     "range": null,
+     "ref": 0.0
+    }
+   ],
+   "geoms": [
+    {
+     "mesh": "pelvis.STL",
+     "file": "IMU_ORIGIN.STL",
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quat": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "children": [
+    {
+     "name": "left_hip_pitch_link",
+     "pos": [
+      -0.052,
+      0.0675,
+      -0.044045
+     ],
+     "quat": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "joints": [
+      {
+       "name": "left_hip_pitch_joint",
+       "type": "hinge",
+       "axis": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "range": [
+        -2.094395,
+        1.0
+       ],
+       "ref": 0.0
+      }
+     ],
+     "geoms": [
+      {
+       "mesh": "left_hip_pitch_link.STL",
+       "file": "LEFT_HIP_PITCH.STL",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     ],
+     "children": [
+      {
+       "name": "left_hip_roll_link",
+       "pos": [
+        0.0422501,
+        0.0400002759400924,
+        0.0
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "joints": [
+        {
+         "name": "left_hip_roll_joint",
+         "type": "hinge",
+         "axis": [
+          1.0,
+          0.0,
+          0.0
+         ],
+         "range": [
+          -0.785398,
+          0.785398
+         ],
+         "ref": 0.0
+        }
+       ],
+       "geoms": [
+        {
+         "mesh": "left_hip_roll_link.STL",
+         "file": "LEFT_HIP_ROLL.STL",
+         "pos": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "children": [
+        {
+         "name": "left_hip_yaw_link",
+         "pos": [
+          -0.0422499999999954,
+          0.0,
+          -0.0520000000000006
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "joints": [
+          {
+           "name": "left_hip_yaw_joint",
+           "type": "hinge",
+           "axis": [
+            0.0,
+            0.0,
+            -1.0
+           ],
+           "range": [
+            -0.785398,
+            0.785398
+           ],
+           "ref": 0.0
+          }
+         ],
+         "geoms": [
+          {
+           "mesh": "left_hip_yaw_link.STL",
+           "file": "LEFT_HIP_YAW.STL",
+           "pos": [
+            0.0,
+            0.0,
+            0.0
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ]
+          }
+         ],
+         "children": [
+          {
+           "name": "left_knee_link",
+           "pos": [
+            0.0,
+            0.0,
+            -0.195639999999998
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ],
+           "joints": [
+            {
+             "name": "left_knee_joint",
+             "type": "hinge",
+             "axis": [
+              0.0,
+              1.0,
+              0.0
+             ],
+             "range": [
+              0.0,
+              1.5
+             ],
+             "ref": 0.0
+            }
+           ],
+           "geoms": [
+            {
+             "mesh": "left_knee_link.STL",
+             "file": "LEFT_KNEE.STL",
+             "pos": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ]
+            }
+           ],
+           "children": [
+            {
+             "name": "left_ankle_pitch_link",
+             "pos": [
+              0.0,
+              0.0,
+              -0.294662336087024
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ],
+             "joints": [
+              {
+               "name": "left_ankle_pitch_joint",
+               "type": "hinge",
+               "axis": [
+                0.0,
+                1.0,
+                0.0
+               ],
+               "range": [
+                -0.35,
+                0.35
+               ],
+               "ref": 0.0
+              }
+             ],
+             "geoms": [
+              {
+               "mesh": "left_ankle_pitch_link.STL",
+               "file": "LEFT_ANKLE_A.STL",
+               "pos": [
+                0.0,
+                0.0,
+                0.0
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ]
+              }
+             ],
+             "children": [
+              {
+               "name": "left_ankle_roll_link",
+               "pos": [
+                -0.00149999999999975,
+                0.0,
+                -0.00999999200000223
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ],
+               "joints": [
+                {
+                 "name": "left_ankle_roll_joint",
+                 "type": "hinge",
+                 "axis": [
+                  -1.0,
+                  0.0,
+                  0.0
+                 ],
+                 "range": [
+                  -0.1,
+                  0.1
+                 ],
+                 "ref": 0.0
+                }
+               ],
+               "geoms": [
+                {
+                 "mesh": "left_ankle_roll_link.STL",
+                 "file": "LEFT_ANKLE_B.STL",
+                 "pos": [
+                  0.0,
+                  0.0,
+                  0.0
+                 ],
+                 "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                 ]
+                }
+               ],
+               "children": [
+                {
+                 "name": "left_toe_link",
+                 "pos": [
+                  0.101009330412998,
+                  0.00339436176158077,
+                  -0.00449321448859141
+                 ],
+                 "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                 ],
+                 "joints": [
+                  {
+                   "name": "left_toe_joint",
+                   "type": "hinge",
+                   "axis": [
+                    0.010532,
+                    0.99994,
+                    0.0
+                   ],
+                   "range": [
+                    -1.047,
+                    0.0
+                   ],
+                   "ref": 0.0
+                  }
+                 ],
+                 "geoms": [
+                  {
+                   "mesh": "left_toe_link.STL",
+                   "file": "LEFT_TOE.STL",
+                   "pos": [
+                    0.0,
+                    0.0,
+                    0.0
+                   ],
+                   "quat": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                   ]
+                  }
+                 ],
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "right_hip_pitch_link",
+     "pos": [
+      -0.0519999999999999,
+      -0.0675,
+      -0.0440449999999999
+     ],
+     "quat": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "joints": [
+      {
+       "name": "right_hip_pitch_joint",
+       "type": "hinge",
+       "axis": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "range": [
+        -1.0,
+        2.094395
+       ],
+       "ref": 0.0
+      }
+     ],
+     "geoms": [
+      {
+       "mesh": "right_hip_pitch_link.STL",
+       "file": "RIGHT_HIP_PITCH.STL",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     ],
+     "children": [
+      {
+       "name": "right_hip_roll_link",
+       "pos": [
+        0.04225,
+        -0.04,
+        0.0
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "joints": [
+        {
+         "name": "right_hip_roll_joint",
+         "type": "hinge",
+         "axis": [
+          1.0,
+          0.0,
+          0.0
+         ],
+         "range": [
+          -0.785398,
+          0.785398
+         ],
+         "ref": 0.0
+        }
+       ],
+       "geoms": [
+        {
+         "mesh": "right_hip_roll_link.STL",
+         "file": "RIGHT_HIP_ROLL.STL",
+         "pos": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "children": [
+        {
+         "name": "right_hip_yaw_link",
+         "pos": [
+          -0.0422499999999986,
+          0.0,
+          -0.0520000000000019
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "joints": [
+          {
+           "name": "right_hip_yaw_joint",
+           "type": "hinge",
+           "axis": [
+            0.0,
+            0.0,
+            -1.0
+           ],
+           "range": [
+            -0.785398,
+            0.785398
+           ],
+           "ref": 0.0
+          }
+         ],
+         "geoms": [
+          {
+           "mesh": "right_hip_yaw_link.STL",
+           "file": "RIGHT_HIP_YAW.STL",
+           "pos": [
+            0.0,
+            0.0,
+            0.0
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ]
+          }
+         ],
+         "children": [
+          {
+           "name": "right_knee_link",
+           "pos": [
+            0.0,
+            0.0,
+            -0.195639999999998
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ],
+           "joints": [
+            {
+             "name": "right_knee_joint",
+             "type": "hinge",
+             "axis": [
+              0.0,
+              -1.0,
+              0.0
+             ],
+             "range": [
+              -1.5,
+              0.0
+             ],
+             "ref": 0.0
+            }
+           ],
+           "geoms": [
+            {
+             "mesh": "right_knee_link.STL",
+             "file": "RIGHT_KNEE.STL",
+             "pos": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ]
+            }
+           ],
+           "children": [
+            {
+             "name": "right_ankle_pitch_link",
+             "pos": [
+              0.0,
+              9.99999999979628e-05,
+              -0.294662336087023
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ],
+             "joints": [
+              {
+               "name": "right_ankle_pitch_joint",
+               "type": "hinge",
+               "axis": [
+                0.0,
+                -1.0,
+                0.0
+               ],
+               "range": [
+                -0.35,
+                0.35
+               ],
+               "ref": 0.0
+              }
+             ],
+             "geoms": [
+              {
+               "mesh": "right_ankle_pitch_link.STL",
+               "file": "RIGHT_ANKLE_A.STL",
+               "pos": [
+                0.0,
+                0.0,
+                0.0
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ]
+              }
+             ],
+             "children": [
+              {
+               "name": "right_ankle_roll_link",
+               "pos": [
+                -0.0015,
+                0.0,
+                -0.00999999200000001
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ],
+               "joints": [
+                {
+                 "name": "right_ankle_roll_joint",
+                 "type": "hinge",
+                 "axis": [
+                  -1.0,
+                  0.0,
+                  0.0
+                 ],
+                 "range": [
+                  -0.1,
+                  0.1
+                 ],
+                 "ref": 0.0
+                }
+               ],
+               "geoms": [
+                {
+                 "mesh": "right_ankle_roll_link.STL",
+                 "file": "RIGHT_ANKLE_B.STL",
+                 "pos": [
+                  0.0,
+                  0.0,
+                  0.0
+                 ],
+                 "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                 ]
+                }
+               ],
+               "children": [
+                {
+                 "name": "right_toe_link",
+                 "pos": [
+                  0.10101,
+                  -0.0033944,
+                  -0.0044932
+                 ],
+                 "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                 ],
+                 "joints": [
+                  {
+                   "name": "right_toe_joint",
+                   "type": "hinge",
+                   "axis": [
+                    0.0074685,
+                    -0.99997,
+                    0.0
+                   ],
+                   "range": [
+                    0.0,
+                    1.047
+                   ],
+                   "ref": 0.0
+                  }
+                 ],
+                 "geoms": [
+                  {
+                   "mesh": "right_toe_link.STL",
+                   "file": "RIGHT_TOE.STL",
+                   "pos": [
+                    0.0,
+                    0.0,
+                    0.0
+                   ],
+                   "quat": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                   ]
+                  }
+                 ],
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "waist_yaw_link",
+     "pos": [
+      -0.052,
+      0.0,
+      0.074755
+     ],
+     "quat": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "joints": [
+      {
+       "name": "waist_yaw_joint",
+       "type": "hinge",
+       "axis": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "range": [
+        -1.570796,
+        1.570796
+       ],
+       "ref": 0.0
+      }
+     ],
+     "geoms": [
+      {
+       "mesh": "waist_yaw_link.STL",
+       "file": "WAIST_YAW.STL",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     ],
+     "children": [
+      {
+       "name": "neck_yaw_link",
+       "pos": [
+        -0.0165987745492247,
+        0.0,
+        0.37816702955645
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "joints": [
+        {
+         "name": "neck_yaw_joint",
+         "type": "hinge",
+         "axis": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "range": [
+          -1.570796,
+          1.570796
+         ],
+         "ref": 0.0
+        }
+       ],
+       "geoms": [
+        {
+         "mesh": "neck_yaw_link.STL",
+         "file": "NECK_YAW.STL",
+         "pos": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "children": [
+        {
+         "name": "neck_pitch_link",
+         "pos": [
+          0.0,
+          0.0,
+          0.0373499999999998
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "joints": [
+          {
+           "name": "neck_pitch_joint",
+           "type": "hinge",
+           "axis": [
+            0.0,
+            1.0,
+            0.0
+           ],
+           "range": [
+            -0.785398,
+            0.785398
+           ],
+           "ref": 0.0
+          }
+         ],
+         "geoms": [
+          {
+           "mesh": "neck_pitch_link.STL",
+           "file": "NECK_PITCH.STL",
+           "pos": [
+            0.0,
+            0.0,
+            0.0
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ]
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "name": "right_shoulder_pitch_link",
+       "pos": [
+        -0.0262128253533167,
+        -0.0964999999999998,
+        0.261140483320038
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "joints": [
+        {
+         "name": "right_shoulder_pitch_joint",
+         "type": "hinge",
+         "axis": [
+          0.0,
+          -1.0,
+          0.0
+         ],
+         "range": [
+          -0.872665,
+          3.141593
+         ],
+         "ref": 0.0
+        }
+       ],
+       "geoms": [
+        {
+         "mesh": "right_shoulder_pitch_link.STL",
+         "file": "RIGHT_SHOULDER_PITCH.STL",
+         "pos": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "children": [
+        {
+         "name": "right_shoulder_roll_link",
+         "pos": [
+          0.0,
+          -0.0653532232325457,
+          -6.33413504113611e-05
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "joints": [
+          {
+           "name": "right_shoulder_roll_joint",
+           "type": "hinge",
+           "axis": [
+            -1.0,
+            0.0,
+            0.0
+           ],
+           "range": [
+            0.0,
+            1.570796
+           ],
+           "ref": 0.0
+          }
+         ],
+         "geoms": [
+          {
+           "mesh": "right_shoulder_roll_link.STL",
+           "file": "RIGHT_SHOULDER_ROLL.STL",
+           "pos": [
+            0.0,
+            0.0,
+            0.0
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ]
+          }
+         ],
+         "children": [
+          {
+           "name": "right_shoulder_yaw_link",
+           "pos": [
+            0.0,
+            0.0,
+            -0.128998749978416
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ],
+           "joints": [
+            {
+             "name": "right_shoulder_yaw_joint",
+             "type": "hinge",
+             "axis": [
+              0.0,
+              0.0,
+              -1.0
+             ],
+             "range": [
+              -1.570796,
+              1.570796
+             ],
+             "ref": 0.0
+            }
+           ],
+           "geoms": [
+            {
+             "mesh": "right_shoulder_yaw_link.STL",
+             "file": "RIGHT_SHOULDER_YAW.STL",
+             "pos": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ]
+            }
+           ],
+           "children": [
+            {
+             "name": "right_elbow_link",
+             "pos": [
+              0.0,
+              0.0,
+              -0.0966012999998862
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ],
+             "joints": [
+              {
+               "name": "right_elbow_joint",
+               "type": "hinge",
+               "axis": [
+                0.0,
+                1.0,
+                0.0
+               ],
+               "range": [
+                -2.443461,
+                0.0
+               ],
+               "ref": -0.785398
+              }
+             ],
+             "geoms": [
+              {
+               "mesh": "right_elbow_link.STL",
+               "file": "RIGHT_ELBOW.STL",
+               "pos": [
+                0.0,
+                0.0,
+                0.0
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ]
+              }
+             ],
+             "children": [
+              {
+               "name": "right_wrist_yaw_link",
+               "pos": [
+                0.0865630220726329,
+                0.0,
+                -0.0726349998945883
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ],
+               "joints": [
+                {
+                 "name": "right_wrist_yaw_joint",
+                 "type": "hinge",
+                 "axis": [
+                  0.766044443118981,
+                  0.0,
+                  -0.642787609686536
+                 ],
+                 "range": [
+                  -3.141593,
+                  3.141593
+                 ],
+                 "ref": 0.0
+                }
+               ],
+               "geoms": [
+                {
+                 "mesh": "right_wrist_yaw_link.STL",
+                 "file": "RIGHT_WRIST_YAW.STL",
+                 "pos": [
+                  0.0,
+                  0.0,
+                  0.0
+                 ],
+                 "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                 ]
+                }
+               ],
+               "children": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "left_shoulder_pitch_link",
+       "pos": [
+        -0.0262128253533159,
+        0.0965000000000001,
+        0.261140483320038
+       ],
+       "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "joints": [
+        {
+         "name": "left_shoulder_pitch_joint",
+         "type": "hinge",
+         "axis": [
+          0.0,
+          1.0,
+          0.0
+         ],
+         "range": [
+          -3.141593,
+          0.872665
+         ],
+         "ref": 0.0
+        }
+       ],
+       "geoms": [
+        {
+         "mesh": "left_shoulder_pitch_link.STL",
+         "file": "LEFT_SHOULDER_PITCH.STL",
+         "pos": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "children": [
+        {
+         "name": "left_shoulder_roll_link",
+         "pos": [
+          0.000100000000001779,
+          0.0653532232325531,
+          0.0
+         ],
+         "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "joints": [
+          {
+           "name": "left_shoulder_roll_joint",
+           "type": "hinge",
+           "axis": [
+            -1.0,
+            0.0,
+            0.0
+           ],
+           "range": [
+            -1.570796,
+            0.0
+           ],
+           "ref": 0.0
+          }
+         ],
+         "geoms": [
+          {
+           "mesh": "left_shoulder_roll_link.STL",
+           "file": "LEFT_SHOULDER_ROLL.STL",
+           "pos": [
+            0.0,
+            0.0,
+            0.0
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ]
+          }
+         ],
+         "children": [
+          {
+           "name": "left_shoulder_yaw_link",
+           "pos": [
+            0.0,
+            0.0,
+            -0.128998749978194
+           ],
+           "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+           ],
+           "joints": [
+            {
+             "name": "left_shoulder_yaw_joint",
+             "type": "hinge",
+             "axis": [
+              0.0,
+              0.0,
+              -1.0
+             ],
+             "range": [
+              -1.570796,
+              1.570796
+             ],
+             "ref": 0.0
+            }
+           ],
+           "geoms": [
+            {
+             "mesh": "left_shoulder_yaw_link.STL",
+             "file": "LEFT_SHOULDER_YAW.STL",
+             "pos": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ]
+            }
+           ],
+           "children": [
+            {
+             "name": "left_elbow_link",
+             "pos": [
+              0.0,
+              0.0,
+              -0.0963013000001065
+             ],
+             "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+             ],
+             "joints": [
+              {
+               "name": "left_elbow_joint",
+               "type": "hinge",
+               "axis": [
+                0.0,
+                -1.0,
+                0.0
+               ],
+               "range": [
+                0.0,
+                2.443461
+               ],
+               "ref": 0.785398
+              }
+             ],
+             "geoms": [
+              {
+               "mesh": "left_elbow_link.STL",
+               "file": "LEFT_ELBOW.STL",
+               "pos": [
+                0.0,
+                0.0,
+                0.0
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ]
+              }
+             ],
+             "children": [
+              {
+               "name": "left_wrist_yaw_link",
+               "pos": [
+                0.0865630220759433,
+                0.0,
+                -0.0726349998946764
+               ],
+               "quat": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+               ],
+               "joints": [
+                {
+                 "name": "left_wrist_yaw_joint",
+                 "type": "hinge",
+                 "axis": [
+                  0.766044443118927,
+                  0.0,
+                  -0.642787609686601
+                 ],
+                 "range": [
+                  -3.141593,
+                  3.141593
+                 ],
+                 "ref": 0.0
+                }
+               ],
+               "geoms": [
+                {
+                 "mesh": "left_wrist_yaw_link.STL",
+                 "file": "LEFT_WRIST_YAW.STL",
+                 "pos": [
+                  0.0,
+                  0.0,
+                  0.0
+                 ],
+                 "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                 ]
+                }
+               ],
+               "children": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "joints": [
+  {
+   "name": "floating_base",
+   "type": "free",
+   "axis": null,
+   "range": null,
+   "ref": 0.0,
+   "body": "pelvis_link"
+  },
+  {
+   "name": "left_hip_pitch_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -2.094395,
+    1.0
+   ],
+   "ref": 0.0,
+   "body": "left_hip_pitch_link"
+  },
+  {
+   "name": "left_hip_roll_joint",
+   "type": "hinge",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -0.785398,
+    0.785398
+   ],
+   "ref": 0.0,
+   "body": "left_hip_roll_link"
+  },
+  {
+   "name": "left_hip_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": [
+    -0.785398,
+    0.785398
+   ],
+   "ref": 0.0,
+   "body": "left_hip_yaw_link"
+  },
+  {
+   "name": "left_knee_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    1.5
+   ],
+   "ref": 0.0,
+   "body": "left_knee_link"
+  },
+  {
+   "name": "left_ankle_pitch_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -0.35,
+    0.35
+   ],
+   "ref": 0.0,
+   "body": "left_ankle_pitch_link"
+  },
+  {
+   "name": "left_ankle_roll_joint",
+   "type": "hinge",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -0.1,
+    0.1
+   ],
+   "ref": 0.0,
+   "body": "left_ankle_roll_link"
+  },
+  {
+   "name": "left_toe_joint",
+   "type": "hinge",
+   "axis": [
+    0.010532,
+    0.99994,
+    0.0
+   ],
+   "range": [
+    -1.047,
+    0.0
+   ],
+   "ref": 0.0,
+   "body": "left_toe_link"
+  },
+  {
+   "name": "right_hip_pitch_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "range": [
+    -1.0,
+    2.094395
+   ],
+   "ref": 0.0,
+   "body": "right_hip_pitch_link"
+  },
+  {
+   "name": "right_hip_roll_joint",
+   "type": "hinge",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -0.785398,
+    0.785398
+   ],
+   "ref": 0.0,
+   "body": "right_hip_roll_link"
+  },
+  {
+   "name": "right_hip_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": [
+    -0.785398,
+    0.785398
+   ],
+   "ref": 0.0,
+   "body": "right_hip_yaw_link"
+  },
+  {
+   "name": "right_knee_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "range": [
+    -1.5,
+    0.0
+   ],
+   "ref": 0.0,
+   "body": "right_knee_link"
+  },
+  {
+   "name": "right_ankle_pitch_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "range": [
+    -0.35,
+    0.35
+   ],
+   "ref": 0.0,
+   "body": "right_ankle_pitch_link"
+  },
+  {
+   "name": "right_ankle_roll_joint",
+   "type": "hinge",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -0.1,
+    0.1
+   ],
+   "ref": 0.0,
+   "body": "right_ankle_roll_link"
+  },
+  {
+   "name": "right_toe_joint",
+   "type": "hinge",
+   "axis": [
+    0.0074685,
+    -0.99997,
+    0.0
+   ],
+   "range": [
+    0.0,
+    1.047
+   ],
+   "ref": 0.0,
+   "body": "right_toe_link"
+  },
+  {
+   "name": "waist_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": [
+    -1.570796,
+    1.570796
+   ],
+   "ref": 0.0,
+   "body": "waist_yaw_link"
+  },
+  {
+   "name": "neck_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": [
+    -1.570796,
+    1.570796
+   ],
+   "ref": 0.0,
+   "body": "neck_yaw_link"
+  },
+  {
+   "name": "neck_pitch_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -0.785398,
+    0.785398
+   ],
+   "ref": 0.0,
+   "body": "neck_pitch_link"
+  },
+  {
+   "name": "right_shoulder_pitch_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "range": [
+    -0.872665,
+    3.141593
+   ],
+   "ref": 0.0,
+   "body": "right_shoulder_pitch_link"
+  },
+  {
+   "name": "right_shoulder_roll_joint",
+   "type": "hinge",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    1.570796
+   ],
+   "ref": 0.0,
+   "body": "right_shoulder_roll_link"
+  },
+  {
+   "name": "right_shoulder_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": [
+    -1.570796,
+    1.570796
+   ],
+   "ref": 0.0,
+   "body": "right_shoulder_yaw_link"
+  },
+  {
+   "name": "right_elbow_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -2.443461,
+    0.0
+   ],
+   "ref": -0.785398,
+   "body": "right_elbow_link"
+  },
+  {
+   "name": "right_wrist_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.766044443118981,
+    0.0,
+    -0.642787609686536
+   ],
+   "range": [
+    -3.141593,
+    3.141593
+   ],
+   "ref": 0.0,
+   "body": "right_wrist_yaw_link"
+  },
+  {
+   "name": "left_shoulder_pitch_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.141593,
+    0.872665
+   ],
+   "ref": 0.0,
+   "body": "left_shoulder_pitch_link"
+  },
+  {
+   "name": "left_shoulder_roll_joint",
+   "type": "hinge",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -1.570796,
+    0.0
+   ],
+   "ref": 0.0,
+   "body": "left_shoulder_roll_link"
+  },
+  {
+   "name": "left_shoulder_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": [
+    -1.570796,
+    1.570796
+   ],
+   "ref": 0.0,
+   "body": "left_shoulder_yaw_link"
+  },
+  {
+   "name": "left_elbow_joint",
+   "type": "hinge",
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    2.443461
+   ],
+   "ref": 0.785398,
+   "body": "left_elbow_link"
+  },
+  {
+   "name": "left_wrist_yaw_joint",
+   "type": "hinge",
+   "axis": [
+    0.766044443118927,
+    0.0,
+    -0.642787609686601
+   ],
+   "range": [
+    -3.141593,
+    3.141593
+   ],
+   "ref": 0.0,
+   "body": "left_wrist_yaw_link"
+  }
+ ],
+ "placements": [
+  {
+   "body": "pelvis_link",
+   "mesh": "pelvis.STL",
+   "file": "IMU_ORIGIN.STL"
+  },
+  {
+   "body": "left_hip_pitch_link",
+   "mesh": "left_hip_pitch_link.STL",
+   "file": "LEFT_HIP_PITCH.STL"
+  },
+  {
+   "body": "left_hip_roll_link",
+   "mesh": "left_hip_roll_link.STL",
+   "file": "LEFT_HIP_ROLL.STL"
+  },
+  {
+   "body": "left_hip_yaw_link",
+   "mesh": "left_hip_yaw_link.STL",
+   "file": "LEFT_HIP_YAW.STL"
+  },
+  {
+   "body": "left_knee_link",
+   "mesh": "left_knee_link.STL",
+   "file": "LEFT_KNEE.STL"
+  },
+  {
+   "body": "left_ankle_pitch_link",
+   "mesh": "left_ankle_pitch_link.STL",
+   "file": "LEFT_ANKLE_A.STL"
+  },
+  {
+   "body": "left_ankle_roll_link",
+   "mesh": "left_ankle_roll_link.STL",
+   "file": "LEFT_ANKLE_B.STL"
+  },
+  {
+   "body": "left_toe_link",
+   "mesh": "left_toe_link.STL",
+   "file": "LEFT_TOE.STL"
+  },
+  {
+   "body": "right_hip_pitch_link",
+   "mesh": "right_hip_pitch_link.STL",
+   "file": "RIGHT_HIP_PITCH.STL"
+  },
+  {
+   "body": "right_hip_roll_link",
+   "mesh": "right_hip_roll_link.STL",
+   "file": "RIGHT_HIP_ROLL.STL"
+  },
+  {
+   "body": "right_hip_yaw_link",
+   "mesh": "right_hip_yaw_link.STL",
+   "file": "RIGHT_HIP_YAW.STL"
+  },
+  {
+   "body": "right_knee_link",
+   "mesh": "right_knee_link.STL",
+   "file": "RIGHT_KNEE.STL"
+  },
+  {
+   "body": "right_ankle_pitch_link",
+   "mesh": "right_ankle_pitch_link.STL",
+   "file": "RIGHT_ANKLE_A.STL"
+  },
+  {
+   "body": "right_ankle_roll_link",
+   "mesh": "right_ankle_roll_link.STL",
+   "file": "RIGHT_ANKLE_B.STL"
+  },
+  {
+   "body": "right_toe_link",
+   "mesh": "right_toe_link.STL",
+   "file": "RIGHT_TOE.STL"
+  },
+  {
+   "body": "waist_yaw_link",
+   "mesh": "waist_yaw_link.STL",
+   "file": "WAIST_YAW.STL"
+  },
+  {
+   "body": "neck_yaw_link",
+   "mesh": "neck_yaw_link.STL",
+   "file": "NECK_YAW.STL"
+  },
+  {
+   "body": "neck_pitch_link",
+   "mesh": "neck_pitch_link.STL",
+   "file": "NECK_PITCH.STL"
+  },
+  {
+   "body": "right_shoulder_pitch_link",
+   "mesh": "right_shoulder_pitch_link.STL",
+   "file": "RIGHT_SHOULDER_PITCH.STL"
+  },
+  {
+   "body": "right_shoulder_roll_link",
+   "mesh": "right_shoulder_roll_link.STL",
+   "file": "RIGHT_SHOULDER_ROLL.STL"
+  },
+  {
+   "body": "right_shoulder_yaw_link",
+   "mesh": "right_shoulder_yaw_link.STL",
+   "file": "RIGHT_SHOULDER_YAW.STL"
+  },
+  {
+   "body": "right_elbow_link",
+   "mesh": "right_elbow_link.STL",
+   "file": "RIGHT_ELBOW.STL"
+  },
+  {
+   "body": "right_wrist_yaw_link",
+   "mesh": "right_wrist_yaw_link.STL",
+   "file": "RIGHT_WRIST_YAW.STL"
+  },
+  {
+   "body": "left_shoulder_pitch_link",
+   "mesh": "left_shoulder_pitch_link.STL",
+   "file": "LEFT_SHOULDER_PITCH.STL"
+  },
+  {
+   "body": "left_shoulder_roll_link",
+   "mesh": "left_shoulder_roll_link.STL",
+   "file": "LEFT_SHOULDER_ROLL.STL"
+  },
+  {
+   "body": "left_shoulder_yaw_link",
+   "mesh": "left_shoulder_yaw_link.STL",
+   "file": "LEFT_SHOULDER_YAW.STL"
+  },
+  {
+   "body": "left_elbow_link",
+   "mesh": "left_elbow_link.STL",
+   "file": "LEFT_ELBOW.STL"
+  },
+  {
+   "body": "left_wrist_yaw_link",
+   "mesh": "left_wrist_yaw_link.STL",
+   "file": "LEFT_WRIST_YAW.STL"
+  }
+ ],
+ "counts": {
+  "bodies": 28,
+  "meshPlacements": 28,
+  "joints": 28,
+  "hingeJoints": 27
+ }
+}
