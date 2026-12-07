@@ -12,7 +12,8 @@
   --sr-dim: #9aa3b2;
   --sr-gradient: linear-gradient(90deg, var(--sr-purple), var(--sr-green));
   --sr-font: Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
-  --sr-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --sr-display: "Space Grotesk", Inter, "Helvetica Neue", Arial, sans-serif;
+  --sr-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* dashboard (index.html) tokens */
   color-scheme: dark;
@@ -33,7 +34,7 @@
   --ok: var(--sr-green);
 }
 body { background: var(--sr-black); color: var(--sr-white); font-family: var(--sr-font); }
-h1, h2, h3 { font-family: var(--sr-font); font-weight: 600; letter-spacing: -0.02em; }
+h1, h2, h3 { font-family: var(--sr-display); font-weight: 600; letter-spacing: -0.02em; }
 a { color: var(--sr-green); }
 a:hover { color: var(--sr-purple); }
 ::selection { background: var(--sr-purple); color: var(--sr-white); }
