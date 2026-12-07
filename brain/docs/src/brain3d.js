@@ -478,7 +478,7 @@ function ChatHUD() {
         throw new Error(payload.detail || `Backend error ${response.status}`);
       }
       const reply =
-        payload.text?.trim() || "The mesh returned no text for that one.";
+        payload.text?.trim() || payload.content?.trim() || "The mesh returned no text for that one.";
       appendMessage({ role: "assistant", content: reply });
       if (voiceOnRef.current) {
         speak(reply, {

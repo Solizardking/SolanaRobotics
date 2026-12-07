@@ -479,6 +479,7 @@ def openai_chat(
             "http_status": status,
             "model": body.get("model") or model,
             "content": content,
+            "text": content,
             "usage": body.get("usage"),
         }
     err = body.get("error") if isinstance(body, dict) else body
@@ -487,6 +488,7 @@ def openai_chat(
         "http_status": status,
         "model": model,
         "content": None,
+        "text": None,
         "error": str(err)[:500],
     }
 
@@ -528,6 +530,7 @@ def chat_route(payload: dict[str, Any], provider: str) -> dict[str, Any]:
             "error": f"{key_env} is not configured on the server; "
                      "the model route is unavailable.",
             "content": None,
+            "text": None,
         }
     messages = build_messages(payload)
     if messages is None:
@@ -537,6 +540,7 @@ def chat_route(payload: dict[str, Any], provider: str) -> dict[str, Any]:
             "provider": provider,
             "error": "provide 'prompt' or a non-empty 'messages' list.",
             "content": None,
+            "text": None,
         }
     extra: dict[str, Any] = {}
     if provider == "opengateway" and isinstance(payload.get("route"), dict):
