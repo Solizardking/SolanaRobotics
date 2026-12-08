@@ -20,6 +20,33 @@ import htm from "htm";
 
 const html = htm.bind(React.createElement);
 
+/* ------------------------------------------------------------------ */
+/* Fatal-error safety net: an uncaught throw or unhandled rejection    */
+/* becomes visible text on the page instead of a silent black screen.  */
+/* ------------------------------------------------------------------ */
+
+function showFatal(message) {
+  let el = document.getElementById("brain-fatal");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "brain-fatal";
+    el.style.cssText =
+      "position:fixed;left:12px;bottom:12px;z-index:9999;max-width:80vw;" +
+      "background:#1a0505;color:#ff8a8a;border:1px solid #ff5555;" +
+      "padding:8px 10px;font:12px/1.5 monospace;white-space:pre-wrap;";
+    document.body.appendChild(el);
+  }
+  el.textContent = `Brain 3D hit a snag: ${message}`;
+}
+
+window.addEventListener("error", (event) => {
+  showFatal(event.message || String(event.error || "unknown error"));
+});
+window.addEventListener("unhandledrejection", (event) => {
+  const reason = event.reason;
+  showFatal((reason && reason.message) || String(reason || "unhandled rejection"));
+});
+
 const MESH_GREEN = new THREE.Color("#14f195");
 const MESH_PURPLE = new THREE.Color("#9945ff");
 
@@ -632,11 +659,71 @@ function ChatHUD() {
   `;
 }
 
+/* ------------------------------------------------------------------ */
+/* Error boundary: a crash in one region shows the error on-page       */
+/* instead of unmounting the whole root to a black screen.             */
+/* ------------------------------------------------------------------ */
+
+class Boundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error) {
+    this.setState({ error });
+  }
+
+  render() {
+    const { error } = this.state;
+    if (error) {
+      const message = String((error && error.message) || error);
+      return html`
+        <div
+          style=${{
+            background: "#1a0505",
+            color: "#ff8a8a",
+            border: "1px solid #ff5555",
+            padding: "10px 12px",
+            fontFamily: "monospace",
+            fontSize: "12px",
+            whiteSpace: "pre-wrap",
+            ...(this.props.style || {}),
+          }}
+        >
+          Brain 3D hit a snag (${this.props.where || "panel"}): ${message}
+        </div>
+      `;
+    }
+    return this.props.children;
+  }
+}
+
 function App() {
   return html`
     <div className="scene-layer">
-      <${BrainScene} />
-      <${ChatHUD} />
+      <${Boundary}
+        where="3d scene"
+        style=${{ position: "absolute", top: "64px", left: "12px", zIndex: 4 }}
+      >
+        <${BrainScene} />
+      <//>
+      <${Boundary}
+        where="chat hud"
+        style=${{
+          position: "absolute",
+          right: "12px",
+          bottom: "12px",
+          zIndex: 6,
+          maxWidth: "min(480px, 90vw)",
+        }}
+      >
+        <${ChatHUD} />
+      <//>
     </div>
   `;
 }
