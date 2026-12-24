@@ -21,11 +21,11 @@
  * lanes whose bit is 0. That gives us a vector of signed q values to
  * FMA against an accumulator, in one mask-merge instruction per strip.
  *
- * vfneg has a tail-undisturbed / mask-undisturbed semantics; we use
- * __riscv_vfneg_v_f32m8_m to negate only the masked-off (bit=0) lanes
- * and leave the bit=1 lanes intact. Since the mask register holds
- * proj_dim=256 bits and we strip across the same axis, the mask slice
- * for the current strip is auto-selected by vl.
+ * vfneg has tail-agnostic / mask-agnostic semantics in its plain _m form;
+ * we use __riscv_vfneg_v_f32m8_mu with q as the merge operand to negate
+ * only the masked-off (bit=0) lanes and preserve the bit=1 lanes. Since
+ * the mask register holds proj_dim=256 bits and we strip across the same
+ * axis, the mask slice for the current strip is auto-selected by vl.
  *
  * LMUL m8 is used here for f32 to maximize throughput on wide-VLEN
  * implementations: on VLEN=2048 this is 64 fp32 lanes per strip,
@@ -95,7 +95,7 @@ void qjl_score_qk_rvv(const float *q_sketch,
                  * where bit=0 by using the not-mask. We compute the
                  * not-mask via __riscv_vmnot_m_b4. */
                 vbool4_t nm = __riscv_vmnot_m_b4(m, vl);
-                vfloat32m8_t signed_q = __riscv_vfneg_v_f32m8_m(nm, q, vl);
+                vfloat32m8_t signed_q = __riscv_vfneg_v_f32m8_mu(nm, q, q, vl);
                 /* Reduce this strip into the partial sum. */
                 vfloat32m1_t s = __riscv_vfredusum_vs_f32m8_f32m1(
                     signed_q, zero1, vl);
