@@ -52,20 +52,21 @@ void qjl_quantize_row_rvv(const float *key, const float *prj,
     {
         size_t vlmax = __riscv_vsetvlmax_e32m1();
         vfloat32m1_t zero1 = __riscv_vfmv_v_f_f32m1(0.0f, vlmax);
-        size_t vl = __riscv_vsetvl_e32m4(QJL_HEAD_DIM);
+        size_t vlmax4 = __riscv_vsetvlmax_e32m4();
         /* head_dim=128, so on VLEN >= 1024 this loop body runs once. We
          * still strip-mine to stay correct on the (rare) VLEN=128 floor
-         * where vl=16 and the loop iterates 8 times. */
-        vfloat32m4_t acc = __riscv_vfmv_v_f_f32m4(0.0f, vl);
+         * where vl=16 and the loop iterates 8 times, keeping tail lanes
+         * zeroed via _tu so vfredusum across vlmax4 never reads garbage. */
+        vfloat32m4_t acc = __riscv_vfmv_v_f_f32m4(0.0f, vlmax4);
         size_t i = 0;
         while (i < QJL_HEAD_DIM) {
-            vl = __riscv_vsetvl_e32m4(QJL_HEAD_DIM - i);
+            size_t vl = __riscv_vsetvl_e32m4(QJL_HEAD_DIM - i);
             vfloat32m4_t k = __riscv_vle32_v_f32m4(key + i, vl);
-            acc = __riscv_vfmacc_vv_f32m4(acc, k, k, vl);
+            acc = __riscv_vfmacc_vv_f32m4_tu(acc, k, k, vl);
             i += vl;
         }
         vfloat32m1_t red = __riscv_vfredusum_vs_f32m4_f32m1(
-            acc, zero1, __riscv_vsetvlmax_e32m4());
+            acc, zero1, vlmax4);
         float norm_sq = __riscv_vfmv_f_s_f32m1_f32(red);
         out->norm_bf16 = qjl_fp32_to_bf16(sqrtf(norm_sq));
     }
@@ -127,18 +128,18 @@ void qjl_dequantize_row_rvv(const qjl_block_qjl1_256 *blk, const float *prj,
         const float *row = prj + (size_t)i * QJL_PROJECTION_DIM;
         size_t vlmax = __riscv_vsetvlmax_e32m1();
         vfloat32m1_t zero1 = __riscv_vfmv_v_f_f32m1(0.0f, vlmax);
-        size_t vl = __riscv_vsetvl_e32m4(QJL_PROJECTION_DIM);
-        vfloat32m4_t acc = __riscv_vfmv_v_f_f32m4(0.0f, vl);
+        size_t vlmax4 = __riscv_vsetvlmax_e32m4();
+        vfloat32m4_t acc = __riscv_vfmv_v_f_f32m4(0.0f, vlmax4);
         size_t j = 0;
         while (j < QJL_PROJECTION_DIM) {
-            vl = __riscv_vsetvl_e32m4(QJL_PROJECTION_DIM - j);
+            size_t vl = __riscv_vsetvl_e32m4(QJL_PROJECTION_DIM - j);
             vfloat32m4_t p = __riscv_vle32_v_f32m4(row + j, vl);
             vfloat32m4_t s = __riscv_vle32_v_f32m4(signs + j, vl);
-            acc = __riscv_vfmacc_vv_f32m4(acc, p, s, vl);
+            acc = __riscv_vfmacc_vv_f32m4_tu(acc, p, s, vl);
             j += vl;
         }
         vfloat32m1_t red = __riscv_vfredusum_vs_f32m4_f32m1(
-            acc, zero1, __riscv_vsetvlmax_e32m4());
+            acc, zero1, vlmax4);
         out[i] = scl * __riscv_vfmv_f_s_f32m1_f32(red);
     }
 }

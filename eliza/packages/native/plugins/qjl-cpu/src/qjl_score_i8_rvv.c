@@ -84,7 +84,7 @@ static inline int32_t rvv_i8_dot(const int8_t *a, const int8_t *b, int n) {
         /* Widen-add into the i32 accumulator. vwadd.wv treats the wider
          * source (i32 acc) as the accumulator and adds the narrower
          * (i16 prod) into it, sign-extending lane by lane. */
-        acc = __riscv_vwadd_wv_i32m4(acc, prod, vl);
+        acc = __riscv_vwadd_wv_i32m4_tu(acc, acc, prod, vl);
         pa += vl;
         pb += vl;
         remaining -= (int)vl;
